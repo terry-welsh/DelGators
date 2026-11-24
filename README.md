@@ -1,6 +1,6 @@
 ![Del waterskiing behind three alligators](assets/del-and-gators.png)
 
-# DelGators
+# Del and the Gators
 
 DelGators gives Codex, Claude Code, Cursor CLI, and OpenCode with GitHub Copilot the same working agreements. Del investigates and agrees on the outcome with you. Del assigns independent problems to Gators with fresh context. Each Gator coordinates its own workers. Workers own bounded outcomes and return verification evidence. Del integrates the results and verifies the final end state. You stay in the main conversation.
 
