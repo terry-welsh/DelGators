@@ -182,7 +182,7 @@ File validation is automatic. **Native loading and live delegation remain separa
 | Claude Code CLI | User skill, Markdown roles, marked instructions | Windows catalog probe: 2.1.128; isolated lifecycle tests |
 | Cursor AI CLI | Local plugin with skill, rules, and roles | Fixture/manifest tests; live loading pending |
 | OpenCode with Copilot | Native config-root skill, configured model profiles, nesting setup, marked instructions | Isolated lifecycle tests; Mac v2.4.1 configuration reload verified; live delegation pending |
-| Mac Intel / Apple Silicon | Same Python implementation | Apple Silicon suite run locally; Intel and Apple Silicon CI matrix supplied |
+| Mac Intel / Apple Silicon | Same Python implementation | Apple Silicon suite run locally; Intel execution unverified |
 
 Unsupported native discovery formats stop and request the picker list. File validation does not certify every future harness version. Sources: [Codex skills](https://learn.chatgpt.com/docs/build-skills), [Codex agents](https://learn.chatgpt.com/docs/agent-configuration/subagents), [Claude models](https://code.claude.com/docs/en/model-config), [Cursor local components](https://cursor.com/docs/customize-cursor#what-each-surface-reads-from-your-home-folder), [OpenCode config](https://opencode.ai/docs/config/).
 
@@ -193,4 +193,4 @@ python -m unittest discover -s tests -v
 python -m compileall -q delngator_app tests
 ~~~
 
-The GitHub Actions matrix supplies Windows, Mac Intel, and Mac Apple Silicon jobs with Python 3.11 and 3.13. Tests use fake CLIs and temporary homes, never live configuration. Use [the manual trial](trial.md) for end-to-end handoff, escalation, and test-first acceptance. Live inference consumes normal account usage.
+This repository does not run automated GitHub Actions builds or checks. Run the commands above locally when you want to validate changes. Tests use fake CLIs and temporary homes, never live configuration. Use [the manual trial](trial.md) for end-to-end handoff, escalation, and test-first acceptance. Live inference consumes normal account usage.
