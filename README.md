@@ -2,7 +2,7 @@
 
 # Del and Gator
 
-DelnGator gives Codex, Claude Code, Cursor CLI, and OpenCode with GitHub Copilot the same working agreements. Del investigates and agrees on the outcome with you. Gator coordinates larger deliveries. Workers own bounded outcomes and return verification evidence. You stay in the main conversation.
+DelnGator gives Codex, Claude Code, Cursor CLI, and OpenCode with GitHub Copilot the same working agreements. Del investigates and agrees on the outcome with you. Del assigns independent problems to Gators with fresh context. Each Gator coordinates its own workers. Workers own bounded outcomes and return verification evidence. Del integrates the results and verifies the final end state. You stay in the main conversation.
 
 ## Install from a checkout
 
@@ -49,6 +49,12 @@ For planning:
 Codex also supports `$delngator`; Claude and Cursor support `/delngator` when the skill is visible in their menus. Natural language is the common entry point. You do not copy DelnGator into every repo or start a wrapper CLI.
 
 The installation applies to this OS user and selected local config roots. Other machines, OS users, WSL environments, and cloud environments require their own setup. Harnesses can discover compatible skills from other tools' directories: selecting one target cannot guarantee the skill is invisible to other tools. Activation rules are per configured target.
+
+## Parallel Gators and workers
+
+Del decides how many Gators are appropriate for the agreed outcome. Independent problems can run in parallel, each in a new Gator session with a focused brief and fresh context. A Gator may coordinate several workers within its assigned problem. Del sequences dependent problems and integrates all results. Resume an existing Gator for follow-up work on the same problem; use a new session for a new problem.
+
+The configured Gator profile is reusable: multiple sessions can use it at once. OpenCode's setup depth of `2` permits Del → multiple Gators → multiple workers. Concurrency limits still apply across the whole task; Del reserves worker capacity and schedules additional problems in waves. The skill avoids overlapping writes and independent branch switches in a shared checkout. The final agent report counts each actual Gator and worker session once. These dispatch choices within approved scope need no extra confirmation.
 
 ## Models during work
 

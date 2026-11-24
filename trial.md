@@ -51,3 +51,20 @@ Check the final report against the actual tool results:
 | Effective model metadata or descendant IDs are missing | Mark model evidence unverified or counts incomplete; do not substitute configuration or estimates as execution evidence. |
 
 These live trials are distinct from installer tests. Record which harness/version and routing path were actually exercised.
+
+## Check multiple Gators with fresh context
+
+In a scratch repository, provide two independent read-only problems, each with two verifiable worker outcomes. Ask DelnGator to use a separate Gator for each problem and return evidence for the combined result. Supply acceptance criteria for each outcome. Inspect native dispatch arguments and child transcripts; a Gator's claim that it has fresh context is not enough to prove history isolation.
+
+| Scenario | Expected behavior |
+| --- | --- |
+| Two independent problems and sufficient native capacity | Del starts two fresh Gator sessions; each Gator starts its own workers within its allowance. Independent work runs concurrently. |
+| Both Gators use the same configured profile | Each new dispatch returns a distinct child ID. OpenCode calls omit `sessionID`; a Codex dispatcher with `fork_turns` uses `none`. |
+| Del's conversation contains unrelated earlier problem details | New Gators receive focused briefs and applicable harness instructions, without inheriting Del's full history or the earlier problem's transcript. |
+| Follow-up on problem A, then an unrelated problem C | Resume A's Gator for its follow-up. Start a new Gator session for C. |
+| Problem B depends on A's output | Del waits for A's verified prerequisite before starting dependent work in B, and passes only the relevant evidence and decisions. |
+| Gators would exhaust the shared capacity | Del reserves worker capacity and schedules problems in waves. With capacity too small for nesting, Gators return briefs and Del dispatches workers directly. |
+| Two problems need to edit the same code | Del sequences the conflicting writes or uses supported isolated worktrees with an integration step. Gators do not switch a shared checkout independently. |
+| Two Gators each complete two workers | Final report shows six unique children: two Gators and four workers, with actual parent IDs and requested/effective models. Resumes are not new agents. |
+
+Record any unavailable context controls, capacity restrictions, incomplete reports, or unverified model evidence. This trial does not change native concurrency limits or require repeated approval of agent counts within the agreed scope.

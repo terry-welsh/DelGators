@@ -66,6 +66,13 @@ escalation rule in each brief. Verify the actual model in native task metadata
 when available. Report requested and effective models separately; if effective
 model data is unavailable, say so. Stop on an unexpected premium-model fallback.
 
+Start a fresh child for each new Gator problem. In a Codex dispatcher exposing
+`fork_turns`, use `none`; otherwise inspect the native schema for its fresh-context
+control rather than inventing arguments. A fresh brief must include the model
+policy and approved decisions because parent conversation history is not inherited.
+Resume a child only for the same problem. Fresh context still includes the
+harness's applicable instructions and access to the assigned repository.
+
 ## OpenCode configured models
 
 OpenCode's `subagent.model` argument is restricted to a particular model named by
@@ -103,6 +110,12 @@ For the final report, use returned child session IDs and native session/model
 metadata where available. A resumed child keeps its ID and is counted once;
 forward descendant entries when nested workers run. If nesting is unavailable,
 Gator returns briefs and Del dispatches the configured workers directly.
+
+Del can launch multiple new sessions using the same `delngator-gator` agent ID.
+Omit `sessionID` for each new problem; include it only when continuing that same
+Gator's work. Each Gator can similarly launch multiple worker sessions from the
+configured worker profiles. Depth `2` permits both levels; it does not prescribe
+their width. Del must still check the native capacity and reserve room for workers.
 
 ## Del escalation gate
 
