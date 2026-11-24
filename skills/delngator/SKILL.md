@@ -7,6 +7,10 @@ description: Coordinate scoped project work from a request, ticket, or PRD throu
 
 **Del** is the main conversation. **Gator** coordinates delivery. A **worker** owns one outcome. If you receive a delegated brief, enter the assigned role directly. Return questions to your parent. The scope agreement covers the whole job.
 
+Honor the active harness's installation rules: in explicit mode, matching a task description does not activate this workflow. The user must request DelnGator. A delegated DelnGator brief is already activated.
+
+Read [live model selection](references/models.md) before starting a request or dispatching a role. The installed harness instructions provide the recovery manager path and harness name. Discover the current catalog; do not select model versions from memory. Del starts with the available Sol-class equivalent. Astra-class equivalents are reserved for Del and require explicit confirmation for the current task. If Del needs that escalation, pause the task until the user confirms and the harness's model selection is verified.
+
 ## Del takes in work
 
 1. Read the request, relevant project instructions, and enough local evidence to understand the change. Follow a supplied requirements link. If it is inaccessible, ask for access or the relevant text. Check discoverable facts yourself, including current tool capabilities when they affect a decision.
@@ -18,7 +22,7 @@ description: Coordinate scoped project work from a request, ticket, or PRD throu
 
 Split the work into independently verifiable outcomes. Give each worker one outcome, relevant context, allowed scope, dependencies, and evidence to return. Include the test-first rule and the escalation rule in each brief because workers may start with empty context. Parallelize independent work. Sequence changes that touch the same code.
 
-Choose effort by task. Use a lightweight worker for a bounded lookup or mechanical edit, a standard worker for a scoped behavior change, and a stronger worker for ambiguity that requires technical judgment or changes spanning several components. Prefer an available model from the active account's setup. If the preferred tier is unavailable, use an approved model that can do the job and report the substitution. Keep the request, files, and credentials within this work context.
+Choose the minimum model that can deliver quality while sufficiently mitigating the task's risks. Start with the lowest capability class and assess the reasoning, context, modalities, tools, dependencies, and consequences of failure before moving upward. Use a lightweight worker only for bounded lookups or mechanical work. Use a general Sol-class equivalent for behavior changes and difficult scoped implementation, increasing supported reasoning effort when warranted. Gator and workers must not use Astra-class models or inherit them from Del. Refresh the current catalog before dispatch and explicitly select the approved model through native dispatch controls. If the harness cannot apply that selection, pause and explain the native setup needed. Keep the request, files, and credentials within this work context.
 
 If Gator cannot spawn a worker, return the ready-to-run briefs and dependency order to Del. Del dispatches them directly and checks the results. If delegation itself is unavailable, disclose the limitation. Handle an ordinary approved task in the main session when feasible. For an explicit delegation test, report the failed handoff.
 

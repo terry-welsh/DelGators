@@ -1,36 +1,167 @@
+![Del waterskiing behind three alligators](assets/del-and-gators.png)
+
 # Del and Gator
 
-DelnGator brings the same working agreements to Codex, Claude Code, Cursor, and OpenCode with GitHub Copilot. Open the tool and account you use for the project and give it a request. Del investigates, clarifies decisions with you, and agrees on what “done” means. For larger jobs, Gator divides the work and verifies what workers deliver. You stay in the main conversation.
+DelnGator gives Codex, Claude Code, Cursor CLI, and OpenCode with GitHub Copilot the same working agreements. Del investigates and agrees on the outcome with you. Gator coordinates larger deliveries. Workers own bounded outcomes and return verification evidence. You stay in the main conversation.
 
-## Set up a machine
+## Install from a checkout
 
-Clone this repository on your Mac or Windows machine. Open the checkout in the tool you want to configure. You can give the agent this instruction:
+Requirements: Python **3.11+**, Git to obtain/update the checkout, and an installed native AI CLI. There are **no pip dependencies**, API keys, administrator privileges, shell-profile edits, or separate launcher required. DelnGator does not install vendor tools or sign you into accounts.
 
-> Set up DelnGator for this tool and my current account using this README. Inspect existing user settings first. Install the shared skill and the two native agent definitions. Merge the marked global rules once. Preserve my existing instructions and identify any direct conflicts. Check which models this account offers and show me the local role choices. Tell me which steps require the settings UI.
+Windows PowerShell, from this checkout:
 
-For manual setup, copy the **whole** [delngator skill folder](skills/delngator) into the skills directory below. Copy the two files from the matching adapter folder into the agents directory. Create missing directories. Merge the marked block from [global-rules.md](global-rules.md) into the indicated global instructions. For Cursor, paste it into User Rules. These steps apply to local sessions.
+~~~powershell
+.\delngator.cmd inspect
+.\delngator.cmd install
+~~~
 
-| Tool | Global instructions | Skills directory | Copy agent definitions to |
-| --- | --- | --- | --- |
-| Codex | `~/.codex/AGENTS.md` | `~/.agents/skills/` | [Codex files](adapters/codex) → `~/.codex/agents/` |
-| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills/` | [Claude files](adapters/claude) → `~/.claude/agents/` |
-| Cursor editor | Customize → Rules → User Rules | `~/.cursor/skills/` | [Cursor files](adapters/cursor) → `~/.cursor/agents/` |
-| OpenCode v2 with Copilot | `AGENTS.md` in the OpenCode config directory | `skills/` inside that directory | [OpenCode files](adapters/opencode) → `agents/` inside that directory |
+macOS, Intel or Apple Silicon:
 
-`~` means your home folder. In native Windows PowerShell use `$HOME`, for example `Join-Path $HOME '.claude/agents'`. Use the configured directory if your client overrides its default. Run `opencode debug paths` for the actual OpenCode config path on either OS. If a compatible skills directory already supplies the same skill, reuse it and keep one active version. Start a fresh session after setup. Ask the agent to load the skill and identify the two available roles.
+~~~sh
+sh ./delngator inspect
+sh ./delngator install
+~~~
 
-After pulling updates, repeat setup. Replace only the DelnGator block and its named files, comparing any local model settings first. To remove it, delete that block and the installed DelnGator skill and agent files. Keep the portable checkout free of credentials, client tickets, and project state.
+Alternatively run `python delngator.py` on Windows or `python3 delngator.py` on Mac. The entry scripts locate Python; install a compatible version from [python.org](https://www.python.org/downloads/) if necessary.
 
-## Choose models within each account
+The installer detects actual CLIs and config roots, asks which tools to configure, and explains two activation modes for each:
+- **Explicit:** ask “Use DelnGator” to activate the workflow.
+- **Automatic:** ordinary new-project requests follow its workflow.
 
-Select a strong reasoning model for **Del** in the main session. Pick a Sol-class model for **Gator**. Give workers a lightweight model for lookups, a standard model for scoped edits, and a stronger one for difficult reasoning. Astra, Sol, Terra, and Luna are examples of relative capability. Use model IDs that the current account actually offers. In OpenCode select the GitHub Copilot provider for this work context.
+Explicit is the prompt default. It then queries current model catalogs, proposes generic family groupings, and asks for confirmation. It validates the payload, journals changes, installs, and verifies file contents. Restart your native CLI and verify what actually loaded.
 
-The supplied files leave the model field open for setup. Use the tool's picker or model list to verify availability. Record the actual role-to-model mapping in your local DelnGator rules. Pin Gator locally using `model = "…"` in its Codex TOML or `model: …` in the other tools' Markdown frontmatter. OpenCode uses the full provider/model ID. Where the launcher supports it, request the mapped worker model when dispatching. Otherwise copy the worker definition locally as `delngator-worker-light`, `delngator-worker-standard`, or `delngator-worker-strong`, adjusting the filename, internal name where present, and model. Gator selects the matching definition. Multiple tiers can share one model. Use the active subscription throughout.
+Cursor's editor launcher (`cursor`) does not count as its AI CLI (`agent` or `cursor-agent`). The `copilot` target means `opencode`.
 
-OpenCode v2 defaults to one level of delegation. To enable Del → Gator → worker, merge `"subagent_depth": 2` inside the existing `experimental` object of your OpenCode config (create the object if absent). This is an experimental setting. The included Gator role allows dispatch to the DelnGator worker names. In any client where nesting is unavailable, Gator returns briefs to Del for direct dispatch. [OpenCode configuration](https://opencode.ai/docs/config/) · [Codex agents](https://learn.chatgpt.com/docs/agent-configuration/subagents) · [Claude Code agents](https://code.claude.com/docs/en/sub-agents) · [Cursor agents](https://cursor.com/docs/subagents)
+To have an AI help, open this checkout and say:
 
-## Try it
+> Run DelnGator's inspect command. Explain the detected tools and ask which targets and activation modes I want. Use its dry run to show the changes, then apply my choices through the installer. Surface conflicts instead of editing configuration yourself.
 
-Start with ordinary language, such as “Help me turn this request into a PRD” or “Fix the date filter described in this ticket.” You can also say “Use DelnGator.” A PRD can be input to the same intake process. Confirming a build scope lets Gator execute its tasks until the criteria pass or a decision needs you.
+## Invoke it in any local repo
 
-Use the [manual trial](trial.md) to check question escalation and test-first delivery in each tool.
+Open the project in your **normal vendor CLI**, then say:
+
+> Use DelnGator to investigate this bug and propose the smallest complete fix.
+
+For planning:
+
+> Use DelnGator to draft a PRD for configurable timeouts. Stay in planning.
+
+Codex also supports `$delngator`; Claude and Cursor support `/delngator` when the skill is visible in their menus. Natural language is the common entry point. You do not copy DelnGator into every repo or start a wrapper CLI.
+
+The installation applies to this OS user and selected local config roots. Other machines, OS users, WSL environments, and cloud environments require their own setup. Harnesses can discover compatible skills from other tools' directories: selecting one target cannot guarantee the skill is invisible to other tools. Activation rules are per configured target.
+
+## Models during work
+
+The policy is **least capable sufficient**, with risk assessed before each dispatch:
+- Del starts with the current available Sol-class model or its confirmed equivalent.
+- Bounded lookup/mechanical work can use Luna-class equivalents. Behavior changes and difficult scoped work use general models with adequate supported effort.
+- Gator and workers can share a general model. Roles are not permanently tied to different model classes.
+- Astra-class equivalents are reserved for Del. Del explains why escalation is necessary and **pauses the task until you explicitly confirm**.
+- Unknown families require classification. Known families follow their newest available stable version without a reinstall.
+
+Luna/Haiku, Sol/Sonnet, and Astra/Opus are example light/general/deep groupings, not universal benchmarks or price claims. Review the proposed groupings during setup. A `--policy-file` can supply `family_tiers` and `preferred_families` for the generic policy. Deep models remain Del-only and require confirmation. Read [the runtime contract](skills/delngator/references/models.md).
+
+~~~sh
+python delngator.py models --tool codex --role del --json
+python delngator.py models --tool codex --role worker --task-class lookup --json
+~~~
+
+Use `python3` where appropriate. Discovery uses Codex's stdio `model/list`, Claude's session initialization, Cursor's model-list command, and OpenCode's connected-provider/model listings. No inference prompt is submitted. Native tools may refresh their own metadata caches.
+
+The helper **recommends**; the native harness executes. The installed skill applies native dispatch controls and verifies the effective model when reported. Main-model changes may require the native picker and your confirmation. Editing a role file does not prove a running conversation changed models.
+
+If discovery fails, work pauses. Check the native login/picker and provide its available-model list; do not substitute a public website catalog or switch accounts. For example:
+
+~~~json
+{
+  "tool": "claude",
+  "provider": "anthropic",
+  "models": ["sonnet", "haiku", "opus"]
+}
+~~~
+
+Pass `--catalog-file picker.json`. Multiple targets use `{"catalogs": {"codex": {"tool": "codex", "models": ["ACTUAL-PICKER-ID"]}}}`. Copy actual IDs; placeholders are not model names. An optional absolute `project` field scopes a supplied list to that repo. For an unknown family, use an entry such as `{"id": "ACTUAL-ID", "family": "confirmed-family", "tier": "general"}`. Copilot entries must have their native `github-copilot/` or `github-copilot-enterprise/` prefix.
+
+The escalation gate is a workflow contract and nonzero helper result, not an access-control system. `--confirmed-deep` records that explicit confirmation occurred for this task; it cannot independently prove the user gave it.
+
+## Update and uninstall
+
+Pull source updates yourself, then:
+
+~~~sh
+python delngator.py update
+python delngator.py status
+python delngator.py doctor
+~~~
+
+Update uses the checkout you ran; it does not fetch code or upgrade vendor CLIs. Recorded activation and family policies are retained. Use `--targets` and `--tool-root TOOL=PATH` for a particular profile. Other recorded profiles remain until explicitly removed.
+
+Installation is idempotent. Updates stage and validate a replacement, then remove obsolete owned files using receipts. They do not uninstall the working version first. Receipts record release, full Git commit, dirty-checkout status, content hash, schema, resources, owners, and restoration data. A content hash distinguishes uncommitted changes that a Git hash cannot.
+
+~~~sh
+python delngator.py uninstall --targets codex,cursor
+python delngator.py uninstall --all
+~~~
+
+Use exact IDs from `status` with `--installation ID` for one profile. Uninstall does not need the vendor CLI or authentication. Shared resources still owned by another installation survive. User additions/unknown files are retained and reported. Only recorded empty directories are removed.
+
+**Edited owned files or managed instruction blocks stop the entire operation before selected configurations change.** Review the exact conflict and diff. Cancel to keep it, or pass `--replace "EXACT-PATH"` after review to snapshot and replace/remove that resource. Surrounding content in shared files is preserved. There is no blanket force option.
+
+Legacy manual installations use known paths, exact content, and historical fingerprints. Review them with `inspect`, then use `--adopt-legacy` with install or uninstall. Ambiguous artifacts also need an exact `--replace` decision. A matching filename alone never justifies deletion.
+
+## History and recovery
+
+~~~sh
+python delngator.py history
+python delngator.py doctor --recover
+python delngator.py rollback TRANSACTION-ID
+python delngator.py doctor --restore-receipt TRANSACTION-ID
+~~~
+
+- Recovery finishes cleanup of a committed transaction or restores an interrupted before-state. Later user edits cause a recovery conflict.
+- Rollback requires current files/receipt to match the selected transaction's after-state. Later transactions or edits require review first.
+- Missing/corrupt receipts can be restored explicitly from reviewed committed history. Check `status` afterwards for drift.
+- Concurrent installers are excluded. Stale locks require recovery; unreadable locks require inspection before manual removal.
+
+A self-contained manager survives checkout deletion or movement:
+
+~~~sh
+python "$HOME/.delngator/manager.pyz" uninstall --all
+~~~
+
+On PowerShell: `python "$env:USERPROFILE\.delngator\manager.pyz" uninstall --all`. Python 3.11+ remains required.
+
+History remains local after uninstall and includes previous instruction/file contents: treat it as private. After every target is removed, explicitly discard it with `history --purge`. Unknown files are preserved; the empty state directory may remain. Purging removes snapshot-based recovery.
+
+## Automation and overrides
+
+~~~sh
+python delngator.py install --targets codex --activation codex=explicit --confirm-policy --non-interactive --json --dry-run
+~~~
+
+Remove `--dry-run` to apply the reviewed choices. `--json` never prompts. Exit codes: 0 success; 1 other errors; 2 conflict; 3 missing input, discovery failure, or confirmation required; 4 recovery/schema/lock problem. JSON output never includes snapshot bytes or raw auth output.
+
+`--home PATH` supplies an isolated filesystem home and ignores tool-directory environment overrides; CLI detection still uses PATH, and install still requires recognized native tools. `--tool-root TOOL=PATH` overrides a confirmed config root. Normal resolution honors `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `CURSOR_CONFIG_DIR`, and OpenCode's native `debug paths config` with its configured directory conventions as fallback. Credential files are not copied.
+
+## Verification and compatibility
+
+File validation is automatic. **Native loading and live delegation remain separately unverified** until exercised in the actual CLI. Cursor requires local plugin imports to be allowed; enterprise policy may block them. DelnGator reports the needed native action instead of bypassing it.
+
+| Target | Deployment | Verification in this checkout |
+| --- | --- | --- |
+| Codex CLI | User skill, TOML roles, marked global instructions | Windows catalog probe: 0.172.0; isolated lifecycle tests |
+| Claude Code CLI | User skill, Markdown roles, marked instructions | Windows catalog probe: 2.1.128; isolated lifecycle tests |
+| Cursor AI CLI | Local plugin with skill, rules, and roles | Fixture/manifest tests; live loading pending |
+| OpenCode with Copilot | Native config-root skill, roles, marked instructions | Fixture/manifest tests; live loading pending |
+| Mac Intel / Apple Silicon | Same Python implementation | CI matrix supplied; no local Mac execution claimed |
+
+Unsupported native discovery formats stop and request the picker list. File validation does not certify every future harness version. Sources: [Codex skills](https://learn.chatgpt.com/docs/build-skills), [Codex agents](https://learn.chatgpt.com/docs/agent-configuration/subagents), [Claude models](https://code.claude.com/docs/en/model-config), [Cursor local components](https://cursor.com/docs/customize-cursor#what-each-surface-reads-from-your-home-folder), [OpenCode config](https://opencode.ai/docs/config/).
+
+Preflight conservatively requires Codex 0.172.0+, Claude 2.1.128+, OpenCode 2.0.0+, and Cursor CLI help advertising plugin loading and model listing. These adapter baselines do not replace the native loading/live checks above.
+
+~~~sh
+python -m unittest discover -s tests -v
+python -m compileall -q delngator_app tests
+~~~
+
+The GitHub Actions matrix supplies Windows, Mac Intel, and Mac Apple Silicon jobs with Python 3.11 and 3.13. Tests use fake CLIs and temporary homes, never live configuration. Use [the manual trial](trial.md) for end-to-end handoff, escalation, and test-first acceptance. Live inference consumes normal account usage.
