@@ -220,12 +220,13 @@ def main(argv=None):
             policy = None
             if args.policy_file:
                 policy = validate_policy(json.loads(args.policy_file.read_text(encoding="utf-8-sig")))
-            suggestions = {}
+            suggestions, catalogs = {}, {}
             for tool in targets:
                 identity = tool + ":" + canonical(roots[tool])
                 chosen_policy = policy or state["installations"].get(identity, {}).get("model_policy") or DEFAULT_POLICY
                 catalog = discover_catalog(tool, detection[tool], cwd=args.project,
                                            catalog_file=args.catalog_file, rules=chosen_policy["family_tiers"])
+                catalogs[tool] = catalog
                 suggestions[tool] = {"catalog_source": catalog["source"], "provider": catalog["provider"],
                                      "models": catalog["models"],
                                      "del": select(catalog, "del", policy=chosen_policy),
@@ -238,7 +239,8 @@ def main(argv=None):
                 if ask("Accept these generic family groupings, resolving current versions during work? yes/no", "yes") != "yes":
                     raise Problem("Model policy needs review. No tool configuration changed.", 3)
             report = engine.install(targets, roots, activations, dry_run=args.dry_run,
-                                    replace=args.replace, adopt_legacy=args.adopt_legacy, policy=policy)
+                                    replace=args.replace, adopt_legacy=args.adopt_legacy, policy=policy,
+                                    catalogs=catalogs)
             report["model_suggestions"] = suggestions
             if "cursor" in targets:
                 report["cursor"] = "Local plugin imports must be allowed. Start agent normally and verify the plugin loads; policy-blocked imports are incomplete setup."

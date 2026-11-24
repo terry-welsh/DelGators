@@ -21,7 +21,8 @@ class LifecycleTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="delngator & test ü ")
         self.addCleanup(self.temp.cleanup)
-        self.home = Path(self.temp.name)
+        # macOS exposes temporary directories through the /var symlink.
+        self.home = Path(self.temp.name).resolve()
         self.bin = self.home / "bin"
         self.bin.mkdir()
         for command, brand in (("codex", "codex-cli 0.172.0"), ("claude", "Claude Code 2.1.128"),
@@ -60,6 +61,115 @@ class LifecycleTests(unittest.TestCase):
         self.assertTrue((self.home / ".agents/skills/delngator/SKILL.md").is_file(),
                         "Installation must deploy the DelnGator skill")
         self.assertTrue(instructions.read_bytes().startswith(b"My existing instructions.\r\n"))
+
+    def test_copilot_agents_use_configured_models_without_dispatch_overrides(self):
+        self.cli("install", "--targets", "copilot", "--activation", "copilot=explicit",
+                 "--catalog-file", str(self.catalog), "--confirm-policy")
+        agents = self.home / ".config/opencode/agents"
+
+        def model(name):
+            header = (agents / (name + ".md")).read_text().split("---", 2)[1]
+            fields = dict(line.split(":", 1) for line in header.splitlines() if ":" in line)
+            return json.loads(fields.get("model", "null"))
+
+        self.assertEqual(model("delngator-gator"), "github-copilot/gpt-6.1-sol")
+        self.assertEqual(model("delngator-worker"), "github-copilot/gpt-6.1-sol")
+        self.assertEqual(model("delngator-worker-light"), "github-copilot/gpt-6.1-luna")
+        self.assertEqual(self.cli("update", "--targets", "copilot", "--catalog-file",
+                                  str(self.catalog))["status"], "unchanged")
+        catalog = json.loads(self.catalog.read_text())
+        catalog["catalogs"]["copilot"]["models"] = ["github-copilot/gpt-7-sol"]
+        self.catalog.write_text(json.dumps(catalog))
+        self.cli("update", "--targets", "copilot", "--catalog-file", str(self.catalog),
+                 entry=self.home / ".delngator/manager.pyz")
+        for name in ("delngator-gator", "delngator-worker", "delngator-worker-light"):
+            self.assertEqual(model(name), "github-copilot/gpt-7-sol")
+        self.cli("uninstall", "--targets", "copilot")
+        self.assertFalse((agents / "delngator-worker-light.md").exists())
+
+    def test_copilot_deep_only_catalog_does_not_install_agents(self):
+        catalog = json.loads(self.catalog.read_text())
+        catalog["catalogs"]["copilot"]["models"] = ["github-copilot/gpt-6-astra"]
+        self.catalog.write_text(json.dumps(catalog))
+        self.cli("install", "--targets", "copilot", "--activation", "copilot=explicit",
+                 "--catalog-file", str(self.catalog), "--confirm-policy", code=3)
+        self.assertFalse((self.home / ".config/opencode/agents").exists())
+
+    def test_copilot_setup_enables_nesting_and_removes_created_config(self):
+        config = self.home / ".config/opencode/opencode.jsonc"
+        args = ("install", "--targets", "copilot", "--activation", "copilot=explicit",
+                "--catalog-file", str(self.catalog), "--confirm-policy")
+        self.cli(*args, "--dry-run")
+        self.assertFalse(config.exists())
+        self.cli(*args)
+        self.assertTrue(config.exists(), "OpenCode setup must configure nested delegation")
+        self.assertEqual(json.loads(config.read_text())["experimental"]["subagent_depth"], 2)
+        self.assertEqual(self.cli("update", "--targets", "copilot", "--catalog-file",
+                                  str(self.catalog))["status"], "unchanged")
+        self.cli("uninstall", "--targets", "copilot")
+        self.assertFalse(config.exists())
+
+    def test_copilot_setup_preserves_jsonc_and_restores_previous_depth(self):
+        config = self.home / ".config/opencode/opencode.jsonc"
+        config.parent.mkdir(parents=True)
+        before = (b'\xef\xbb\xbf{\r\n  // Keep my settings\r\n  "experimental": {\r\n'
+                  b'    "todo": true, "subagent_depth": 1, // one level\r\n'
+                  b'  },\r\n  "username": "My // name",\r\n}\r\n')
+        config.write_bytes(before)
+        self.cli("install", "--targets", "copilot", "--activation", "copilot=explicit",
+                 "--catalog-file", str(self.catalog), "--confirm-policy")
+        self.assertEqual(config.read_bytes(), before.replace(b'"subagent_depth": 1', b'"subagent_depth": 2'))
+        self.cli("uninstall", "--targets", "copilot")
+        self.assertEqual(config.read_bytes(), before)
+
+    def test_copilot_setup_preserves_json_settings_and_higher_depth(self):
+        for experimental in ({"todo": True}, {"subagent_depth": 4, "todo": True}):
+            with self.subTest(experimental=experimental):
+                config = self.home / ".config/opencode/opencode.json"
+                config.parent.mkdir(parents=True, exist_ok=True)
+                original = {"username": "User", "experimental": experimental}
+                before = json.dumps(original).encode()
+                config.write_bytes(before)
+                self.cli("install", "--targets", "copilot", "--activation", "copilot=explicit",
+                         "--catalog-file", str(self.catalog), "--confirm-policy")
+                actual = json.loads(config.read_bytes())
+                self.assertEqual(actual["experimental"]["subagent_depth"], experimental.get("subagent_depth", 2))
+                self.assertTrue(actual["experimental"]["todo"])
+                self.assertEqual(actual["username"], "User")
+                self.assertFalse(config.with_suffix(".jsonc").exists())
+                if "subagent_depth" in experimental:
+                    self.assertEqual(config.read_bytes(), before)
+                self.cli("uninstall", "--targets", "copilot")
+                self.assertEqual(config.read_bytes(), before)
+
+    def test_copilot_setup_refuses_invalid_settings_without_configuring_agents(self):
+        config = self.home / ".config/opencode/opencode.jsonc"
+        config.parent.mkdir(parents=True)
+        before = b'{"experimental": false}'
+        config.write_bytes(before)
+        self.cli("install", "--targets", "copilot", "--activation", "copilot=explicit",
+                 "--catalog-file", str(self.catalog), "--confirm-policy", code=2)
+        self.assertEqual(config.read_bytes(), before)
+        self.assertFalse((config.parent / "agents").exists())
+
+    def test_copilot_setup_uses_jsonc_when_both_config_files_exist(self):
+        config = self.home / ".config/opencode/opencode.jsonc"
+        config.parent.mkdir(parents=True)
+        plain = config.with_suffix(".json")
+        plain_before = b'{"experimental":{"subagent_depth":4}}'
+        comment_before = b'{/*Keep*/"experimental":{"todo":true}}'
+        plain.write_bytes(plain_before)
+        config.write_bytes(comment_before)
+        self.cli("install", "--targets", "copilot", "--activation", "copilot=explicit",
+                 "--catalog-file", str(self.catalog), "--confirm-policy")
+        from delngator_app.opencode_config import parse_config
+        self.assertEqual(parse_config(config.read_bytes())[2]["experimental"]["subagent_depth"], 4)
+        self.assertEqual(plain.read_bytes(), plain_before)
+        later = config.read_bytes() + b'\n// Later user edit\n'
+        config.write_bytes(later)
+        self.cli("uninstall", "--targets", "copilot", code=2)
+        self.assertEqual(config.read_bytes(), later)
+        self.assertTrue((config.parent / "agents/delngator-gator.md").exists())
 
     def test_repeat_install_is_idempotent_and_dry_run_creates_nothing(self):
         self.install("--dry-run")
@@ -225,7 +335,7 @@ class TransactionTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.home = Path(self.temp.name) / "home"
+        self.home = Path(self.temp.name).resolve() / "home"
         self.home.mkdir()
         self.source = Source(ROOT)
         self.engine = Engine(self.home, self.source)
@@ -233,6 +343,25 @@ class TransactionTests(unittest.TestCase):
 
     def install(self, **kwargs):
         return self.engine.install(["codex"], self.roots, {"codex": "explicit"}, **kwargs)
+
+    def test_copilot_failed_setup_restores_original_settings(self):
+        from delngator_app.models import normalize_catalog
+        config = self.roots["copilot"] / "opencode.jsonc"
+        config.parent.mkdir(parents=True)
+        before = b'{/*Keep*/"experimental":{"subagent_depth":1}}'
+        config.write_bytes(before)
+
+        def fail_after_settings_write(_):
+            if config.read_bytes() != before:
+                raise OSError("injected settings write failure")
+
+        catalog = normalize_catalog("copilot", ["github-copilot/gpt-6-sol"])
+        with self.assertRaisesRegex(OSError, "injected settings"):
+            self.engine.install(["copilot"], self.roots, {"copilot": "explicit"},
+                                catalogs={"copilot": catalog}, fault=fail_after_settings_write)
+        self.assertEqual(config.read_bytes(), before)
+        self.assertFalse((config.parent / "agents/delngator-gator.md").exists())
+        self.assertFalse(self.engine.store.pending.exists())
 
     def test_failure_rolls_back_and_records_recovery(self):
         def fail(index):

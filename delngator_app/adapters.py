@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import shutil
 
-from .common import BEGIN, END, Problem, TOOLS, canonical, read, run
+from .common import BEGIN, END, Problem, TOOLS, canonical, guard, read, run
 
 
 def roots_for(home, overrides=None, *, environment=True):
@@ -133,7 +133,7 @@ def inventory_legacy(roots, home, source):
     return output
 
 
-def make_manifest(tool, root, home, source, activation):
+def make_manifest(tool, root, home, source, activation, *, catalog=None, policy=None):
     root, home = Path(root), Path(home)
     prefix = root / "plugins/local/delngator" if tool == "cursor" else root
     skill_dir = home / ".agents/skills/delngator" if tool == "codex" else prefix / "skills/delngator"
@@ -153,6 +153,41 @@ def make_manifest(tool, root, home, source, activation):
     for name, data in source.files.items():
         if name.startswith("adapters/" + adapter + "/"):
             add(prefix / "agents" / Path(name).name, data)
+    if tool == "copilot":
+        from .models import select
+        from .opencode_config import ensure_nesting, parse_config
+        settings_paths = [root / "opencode.json", root / "opencode.jsonc"]
+        settings = []
+        for path in settings_paths:
+            guard(path, [root])
+            content = read(path)
+            if content is not None:
+                parsed = parse_config(content)[2]
+                depth = max(parsed.get("subagent_depth", 1),
+                            parsed.get("experimental", {}).get("subagent_depth", 1))
+                settings.append((path, content, depth))
+        config_path, config_content = (settings[-1][:2] if settings else (settings_paths[-1], None))
+        minimum = max([2] + [s[2] for s in settings])
+        add(config_path, ensure_nesting(config_content, minimum))
+        resources[-1]["opencode_settings"] = True
+        if catalog is None:
+            raise Problem("OpenCode agent setup needs a current Copilot catalog. Run install/update through the CLI.", 3)
+        bindings = {
+            "delngator-gator.md": select(catalog, "gator", policy=policy)["dispatch_model"],
+            "delngator-worker.md": select(catalog, "worker", "behavior", policy=policy)["dispatch_model"],
+            "delngator-worker-light.md": select(catalog, "worker", "lookup", policy=policy)["dispatch_model"],
+        }
+        worker = next(r for r in resources if Path(r["path"]).name == "delngator-worker.md")
+        add(prefix / "agents/delngator-worker-light.md", worker["content"])
+        for resource in resources:
+            model = bindings.get(Path(resource["path"]).name)
+            if model is None:
+                continue
+            text = resource["content"].decode()
+            if any(line.startswith("model:") for line in text.split("---", 2)[1].splitlines()):
+                raise Problem("Portable roles must not pin a model; use runtime dispatch/policy.")
+            resource["content"] = text.replace("---\n", "---\nmodel: " + json.dumps(model) + "\n", 1).encode()
+            resource["configured_model"] = model
     runtime = (f"\n\nRuntime: {home / '.delngator/manager.pyz'}\n"
                f"Harness: {tool}. Read the installed model-selection reference before dispatch.\n")
     # Keep host/account context in the role itself, not in the shared portable skill.

@@ -17,7 +17,7 @@ class Engine:
         self.store = Store(self.home)
 
     def install(self, targets, roots, activations, *, dry_run=False,
-                replace=(), adopt_legacy=False, policy=None, fault=None):
+                replace=(), adopt_legacy=False, policy=None, fault=None, catalogs=None):
         self.store.ensure_ready()
         previous = self.store.load()
         state = copy.deepcopy(previous)
@@ -36,7 +36,9 @@ class Engine:
                 "activation": activations[tool], "version": self.source.version,
                 "model_policy": copy.deepcopy(policy or previous["installations"].get(identity, {}).get("model_policy")
                                               or DEFAULT_POLICY)}
-            for item in make_manifest(tool, root, self.home, self.source, activations[tool]):
+            for item in make_manifest(tool, root, self.home, self.source, activations[tool],
+                                      catalog=(catalogs or {}).get(tool),
+                                      policy=state["installations"][identity]["model_policy"]):
                 key = item["kind"] + ":" + canonical(item["path"])
                 if key in desired and desired[key]["content"] != item["content"]:
                     raise Problem("Selected targets disagree about a shared resource; review their activation settings.", 2)
@@ -65,7 +67,7 @@ class Engine:
                             raise Problem("Owned file was edited.", 2)
                     elif current is not None:
                         known = legacy_known(current, path, self.source)
-                        if not ((known and adopt_legacy) or canonical(path) in replacements):
+                        if not (item.get("opencode_settings") or (known and adopt_legacy) or canonical(path) in replacements):
                             raise Problem("Existing file needs ownership review; use --adopt-legacy for recognized content or --replace PATH.", 2)
                         resource["original"] = None if known and adopt_legacy else encoded(current)
                     after = item["content"]
@@ -205,6 +207,9 @@ class Engine:
                     raise Problem(f"Invalid Codex role definition: {path}")
                 if "model" in parsed:
                     raise Problem("Portable role definitions must not pin a model; use runtime dispatch/policy.")
+            elif resource.get("opencode_settings"):
+                from .opencode_config import parse_config
+                parse_config(data)
             elif path.suffix == ".json":
                 json.loads(data)
             elif path.name == "SKILL.md" or (path.parent.name == "agents" and path.suffix == ".md"):
@@ -214,7 +219,9 @@ class Engine:
                 header = text.split("---", 2)[1]
                 if "description:" not in header or (path.name == "SKILL.md" and "name:" not in header):
                     raise Problem(f"Incomplete role/skill frontmatter: {path}")
-                if any(line.startswith("model:") for line in header.splitlines()):
+                model_lines = [line for line in header.splitlines() if line.startswith("model:")]
+                if model_lines and (not resource.get("configured_model") or
+                                    model_lines != ["model: " + json.dumps(resource["configured_model"])]):
                     raise Problem("Portable roles must not pin a model; use runtime dispatch/policy.")
 
     def uninstall(self, targets=None, *, dry_run=False, replace=(), identities=None, fault=None,

@@ -56,8 +56,9 @@ The policy is **least capable sufficient**, with risk assessed before each dispa
 - Del starts with the current available Sol-class model or its confirmed equivalent.
 - Bounded lookup/mechanical work can use Luna-class equivalents. Behavior changes and difficult scoped work use general models with adequate supported effort.
 - Gator and workers can share a general model. Roles are not permanently tied to different model classes.
+- Installing the policy gives standing authorization for routine light/general choices on the same provider/account. These choices need no repeated model confirmation across the supported harnesses.
 - Astra-class equivalents are reserved for Del. Del explains why escalation is necessary and **pauses the task until you explicitly confirm**.
-- Unknown families require classification. Known families follow their newest available stable version without a reinstall.
+- Unknown families require classification. Known families resolve current stable versions during work. OpenCode's configured agent models refresh through the installed manager's update command.
 
 Luna/Haiku, Sol/Sonnet, and Astra/Opus are example light/general/deep groupings, not universal benchmarks or price claims. Review the proposed groupings during setup. A `--policy-file` can supply `family_tiers` and `preferred_families` for the generic policy. Deep models remain Del-only and require confirmation. Read [the runtime contract](skills/delngator/references/models.md).
 
@@ -69,6 +70,14 @@ python delngator.py models --tool codex --role worker --task-class lookup --json
 Use `python3` where appropriate. Discovery uses Codex's stdio `model/list`, Claude's session initialization, Cursor's model-list command, and OpenCode's connected-provider/model listings. No inference prompt is submitted. Native tools may refresh their own metadata caches.
 
 The helper **recommends**; the native harness executes. The installed skill applies native dispatch controls and verifies the effective model when reported. Main-model changes may require the native picker and your confirmation. Editing a role file does not prove a running conversation changed models.
+
+OpenCode restricts per-call model overrides. Its installer therefore generates model settings for `delngator-gator`, `delngator-worker`, and `delngator-worker-light` from the current Copilot catalog. Dispatch selects the configured agent and omits the model override. Source templates remain unpinned. Routine refresh uses `update --targets copilot`, then `opencode reload`; the skill checks effective agent configuration for project overrides before dispatch. Native restrictions still apply; no global auto-accept setting is enabled.
+
+Every task ends with an agent-use summary: unique child sessions, Gator/worker/other counts, requested and effective models, and any follow-ups or failed launches. Resuming a child does not create another count. Missing execution evidence is labeled unverified. The main Del session is reported separately. This report is part of the skill workflow, not a billing meter.
+
+OpenCode install/update sets `experimental.subagent_depth` to at least `2` so Del → Gator → worker can run. A higher existing value is preserved. Setup edits the existing global `opencode.jsonc` or `opencode.json`, or creates `opencode.jsonc`, preserving other settings and comments. The installer snapshots and tracks that file for rollback/uninstall; later user edits stop update/uninstall for review instead of being overwritten. Reload OpenCode after setup.
+
+If native limits or project/managed overrides still prevent nesting, Gator prepares briefs and Del starts the workers directly within the agreed scope. No extra approval is needed. The skill checks the active limits before attempting nested dispatch.
 
 If discovery fails, work pauses. Check the native login/picker and provide its available-model list; do not substitute a public website catalog or switch accounts. For example:
 
@@ -86,13 +95,16 @@ The escalation gate is a workflow contract and nonzero helper result, not an acc
 
 ## Update and uninstall
 
-Pull source updates yourself, then:
+Normally, update in place; uninstalling first is not required. From a clean checkout of `main`, pull the published changes, then run:
 
 ~~~sh
+git pull --ff-only
 python delngator.py update
 python delngator.py status
 python delngator.py doctor
 ~~~
+
+Use `python3` on macOS. After an OpenCode update, run `opencode reload`. Start fresh sessions in each configured harness to load the updated skill instructions.
 
 Update uses the checkout you ran; it does not fetch code or upgrade vendor CLIs. Recorded activation and family policies are retained. Use `--targets` and `--tool-root TOOL=PATH` for a particular profile. Other recorded profiles remain until explicitly removed.
 
@@ -108,6 +120,23 @@ Use exact IDs from `status` with `--installation ID` for one profile. Uninstall 
 **Edited owned files or managed instruction blocks stop the entire operation before selected configurations change.** Review the exact conflict and diff. Cancel to keep it, or pass `--replace "EXACT-PATH"` after review to snapshot and replace/remove that resource. Surrounding content in shared files is preserved. There is no blanket force option.
 
 Legacy manual installations use known paths, exact content, and historical fingerprints. Review them with `inspect`, then use `--adopt-legacy` with install or uninstall. Ambiguous artifacts also need an exact `--replace` decision. A matching filename alone never justifies deletion.
+
+### Reinstall Codex and OpenCode
+
+For a complete reinstall of those two integrations, run this from your DelnGator checkout on macOS:
+
+~~~sh
+git switch main
+git pull --ff-only
+python3 delngator.py uninstall --targets codex,copilot
+python3 delngator.py install --targets codex,copilot --activation codex=explicit --activation copilot=explicit --confirm-policy
+python3 delngator.py status
+opencode reload
+~~~
+
+On Windows, use the same commands with `python` instead of `python3`. Use the targets you actually want to reinstall; other installed integrations remain in place. These commands retain explicit activation: ask “Use DelnGator” to start the workflow. `--confirm-policy` accepts the documented model-family policy at setup; deep-model escalation still requires approval for the task.
+
+Setup configures OpenCode's delegation depth to at least `2` and installs its current Copilot model bindings. Start fresh Codex and OpenCode sessions after reinstalling. If the installer reports an edited-file conflict, review the named file before using the exact-path replacement option described above.
 
 ## History and recovery
 
@@ -152,8 +181,8 @@ File validation is automatic. **Native loading and live delegation remain separa
 | Codex CLI | User skill, TOML roles, marked global instructions | Windows catalog probe: 0.172.0; isolated lifecycle tests |
 | Claude Code CLI | User skill, Markdown roles, marked instructions | Windows catalog probe: 2.1.128; isolated lifecycle tests |
 | Cursor AI CLI | Local plugin with skill, rules, and roles | Fixture/manifest tests; live loading pending |
-| OpenCode with Copilot | Native config-root skill, roles, marked instructions | Fixture/manifest tests; live loading pending |
-| Mac Intel / Apple Silicon | Same Python implementation | CI matrix supplied; no local Mac execution claimed |
+| OpenCode with Copilot | Native config-root skill, configured model profiles, nesting setup, marked instructions | Isolated lifecycle tests; Mac v2.4.1 configuration reload verified; live delegation pending |
+| Mac Intel / Apple Silicon | Same Python implementation | Apple Silicon suite run locally; Intel and Apple Silicon CI matrix supplied |
 
 Unsupported native discovery formats stop and request the picker list. File validation does not certify every future harness version. Sources: [Codex skills](https://learn.chatgpt.com/docs/build-skills), [Codex agents](https://learn.chatgpt.com/docs/agent-configuration/subagents), [Claude models](https://code.claude.com/docs/en/model-config), [Cursor local components](https://cursor.com/docs/customize-cursor#what-each-surface-reads-from-your-home-folder), [OpenCode config](https://opencode.ai/docs/config/).
 

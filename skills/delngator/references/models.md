@@ -4,6 +4,12 @@ The installer owns files; the active native harness owns the conversation and
 model execution. The manager returns catalog evidence and recommendations. It
 does not switch the conversation or submit inference requests.
 
+The installed policy authorizes routine light/general model selection without
+per-task or per-dispatch confirmation. This applies across Codex, Claude Code,
+Cursor, and OpenCode, including newer stable versions of approved families on
+the same provider/account. It is not approval for deep escalation, unknown
+families, provider changes, or unrelated actions. Honor native tool restrictions.
+
 ## Before a new request
 
 1. Read the installed instruction block or delegated role for `Runtime` and
@@ -49,7 +55,8 @@ Use `--role gator` for coordination, or `--modality image` when image input is
 required. If the current dispatch tool exposes a narrower model list, pass those
 current IDs using repeated `--allowed-model ID` arguments. A provider catalog is
 not proof that this session's dispatcher can launch every entry. Supply the resulting `dispatch_model` through the native model
-parameter. Leave portable agent definitions unpinned. If native dispatch cannot
+parameter where permitted; use the configured-agent procedure below for OpenCode.
+Leave portable source agent definitions unpinned. If native dispatch cannot
 apply the model, stop rather than inherit a stronger parent model silently.
 Ask Del to choose among equivalent family alternatives using the task's needs;
 the resolver's family order is a preference, not a benchmark or cost estimate.
@@ -58,6 +65,44 @@ Include the chosen model, task class, risk rationale, verification criteria, and
 escalation rule in each brief. Verify the actual model in native task metadata
 when available. Report requested and effective models separately; if effective
 model data is unavailable, say so. Stop on an unexpected premium-model fallback.
+
+## OpenCode configured models
+
+OpenCode's `subagent.model` argument is restricted to a particular model named by
+the user. Do not ask for that name on each routine dispatch or treat a general
+standing policy as permission to override the native tool's instruction.
+Instead, install/update generates account-specific model bindings from the live
+Copilot catalog: `delngator-gator` and `delngator-worker` use general models;
+`delngator-worker-light` uses the lookup/mechanical selection (general fallback
+when no light model is available). The portable templates remain unpinned.
+Install/update also ensures `experimental.subagent_depth` is at least `2` in the
+global OpenCode configuration, preserving a higher existing value. The managed
+config file is snapshotted for rollback/uninstall; later user edits cause a
+review conflict instead of being overwritten.
+
+Before dispatch, inspect effective agent configuration with `opencode debug agents`
+in the task's directory. Compare the configured model with the current catalog,
+task class, and required modalities. Choose a matching configured agent and omit
+the per-call `model` argument. Project agent settings can override global files;
+verify the effective configuration rather than assuming the installed file wins.
+Inspect `opencode debug config` for project/managed overrides of the setup's
+nesting depth. If the active depth does not allow Gator to start workers, use
+Del's direct-dispatch fallback without changing those overrides during the task.
+
+If bindings need refresh, run the installed manager's `update --targets copilot
+--project <project directory> --json`, then `opencode reload` and recheck effective
+agents. This routine policy refresh needs no model confirmation. Try once; report
+conflicts, unavailable models, or an ineffective reload instead of retrying
+indefinitely, overwriting user configuration, or inheriting the parent's model.
+Respect Plan mode and planning-only boundaries: report a required configuration
+refresh for implementation rather than mutating configuration in those modes.
+If a task requires capabilities no configured agent has, report the specific setup
+limitation. A recommendation or configured model is not effective execution evidence.
+
+For the final report, use returned child session IDs and native session/model
+metadata where available. A resumed child keeps its ID and is counted once;
+forward descendant entries when nested workers run. If nesting is unavailable,
+Gator returns briefs and Del dispatches the configured workers directly.
 
 ## Del escalation gate
 
