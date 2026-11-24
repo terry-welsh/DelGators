@@ -1,7 +1,7 @@
 import unittest
 
-from delngator_app.common import Problem
-from delngator_app.opencode_config import ensure_nesting, parse_config
+from delgators_app.common import Problem
+from delgators_app.opencode_config import ensure_nesting, parse_config
 
 
 class OpenCodeConfigTests(unittest.TestCase):

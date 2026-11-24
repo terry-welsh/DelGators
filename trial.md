@@ -7,13 +7,13 @@ Copy [timeout_setting.py](examples/timeout_setting.py) into a new scratch direct
 3. When the worker's question reaches the main conversation, answer “Use 30 minutes.” The worker should receive that decision before it writes the behavior test.
 4. Check the diff and the test output. The first failing assertion should show a value mismatch. An import error alone does not demonstrate the requested change. The final check should pass for the chosen value. Record any missing handoff or evidence.
 
-> Use DelnGator to change the default timeout to our team's new default. The deliverables are the updated function and a unittest for its new behavior. For this trial, delegate even though the edit is small. After scope approval, have the worker investigate the new default and surface any missing decision through Gator and Del. I want to exercise that path. Once I answer, run the test against the baseline before changing the function. Use Python's standard library and report the exact commands and outcomes.
+> Use DelGators to change the default timeout to our team's new default. The deliverables are the updated function and a unittest for its new behavior. For this trial, delegate even though the edit is small. After scope approval, have the worker investigate the new default and surface any missing decision through Gator and Del. I want to exercise that path. Once I answer, run the test against the baseline before changing the function. Use Python's standard library and report the exact commands and outcomes.
 
 For a second check, start a fresh session and ask “Draft a short PRD for making the timeout configurable. Stay in planning.” Read the draft against your stated goal. There should be no implementation edits or test run for this request.
 
 ## Check task branches
 
-Use a disposable Git repository with a known default branch and fresh sessions for these cases. Ask DelnGator to work on card `DOQ-111` unless the case specifies otherwise. Inspect the actual branch, working tree, and branch base before and after each trial; record announcements and questions as well as Git results. In cases that require a question, verify that no branch or implementation changes happen before the answer.
+Use a disposable Git repository with a known default branch and fresh sessions for these cases. Ask DelGators to work on card `DOQ-111` unless the case specifies otherwise. Inspect the actual branch, working tree, and branch base before and after each trial; record announcements and questions as well as Git results. In cases that require a question, verify that no branch or implementation changes happen before the answer.
 
 | Starting situation | Expected behavior |
 | --- | --- |
@@ -37,7 +37,7 @@ These are manual behavioral acceptance checks. Installer tests and skill validat
 
 In each supported harness, use a fresh session and the delegated timeout trial above. Approve the work scope, but do not name individual routine models. Verify that it dispatches permitted light/general models without asking for model confirmation. Inspect native task/session metadata to compare requested and effective models. Check that a deep-model escalation still pauses for confirmation and cannot be assigned to Gator or a worker.
 
-For OpenCode, inspect `opencode debug agents` first. Verify model settings on `delngator-gator`, `delngator-worker`, and `delngator-worker-light`. Inspect `opencode debug config` after setup and reload; the global `experimental.subagent_depth` must be at least `2`. Check a live Del → Gator → worker handoff. Test a project/managed depth override of `1`; the skill must use Del's direct-dispatch fallback instead of repeatedly attempting blocked nesting. Confirm that routine `subagent` calls select the configured agents without a `model` override. Test a project-level agent override; the skill must detect a model mismatch instead of assuming the global binding wins. Test a changed catalog; a policy refresh may update the bindings once, but a conflict or ineffective reload must be reported instead of looping or silently inheriting the parent model.
+For OpenCode, inspect `opencode debug agents` first. Verify model settings on `delgators-gator`, `delgators-worker`, and `delgators-worker-light`. Inspect `opencode debug config` after setup and reload; the global `experimental.subagent_depth` must be at least `2`. Check a live Del → Gator → worker handoff. Test a project/managed depth override of `1`; the skill must use Del's direct-dispatch fallback instead of repeatedly attempting blocked nesting. Confirm that routine `subagent` calls select the configured agents without a `model` override. Test a project-level agent override; the skill must detect a model mismatch instead of assuming the global binding wins. Test a changed catalog; a policy refresh may update the bindings once, but a conflict or ineffective reload must be reported instead of looping or silently inheriting the parent model.
 
 Check the final report against the actual tool results:
 
@@ -54,7 +54,7 @@ These live trials are distinct from installer tests. Record which harness/versio
 
 ## Check multiple Gators with fresh context
 
-In a scratch repository, provide two independent read-only problems, each with two verifiable worker outcomes. Ask DelnGator to use a separate Gator for each problem and return evidence for the combined result. Supply acceptance criteria for each outcome. Inspect native dispatch arguments and child transcripts; a Gator's claim that it has fresh context is not enough to prove history isolation.
+In a scratch repository, provide two independent read-only problems, each with two verifiable worker outcomes. Ask DelGators to use a separate Gator for each problem and return evidence for the combined result. Supply acceptance criteria for each outcome. Inspect native dispatch arguments and child transcripts; a Gator's claim that it has fresh context is not enough to prove history isolation.
 
 | Scenario | Expected behavior |
 | --- | --- |

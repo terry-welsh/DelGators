@@ -9,8 +9,8 @@ import tempfile
 
 SCHEMA = 1
 TOOLS = ("codex", "cursor", "claude", "copilot")
-BEGIN = "<!-- DelnGator begin -->"
-END = "<!-- DelnGator end -->"
+BEGIN = "<!-- DelGators begin -->"
+END = "<!-- DelGators end -->"
 
 
 class Problem(Exception):
@@ -53,7 +53,7 @@ def atomic(path, data):
     if data is None:
         path.unlink(missing_ok=True)
         return
-    fd, tmp = tempfile.mkstemp(prefix=".delngator-", dir=path.parent)
+    fd, tmp = tempfile.mkstemp(prefix=".delgators-", dir=path.parent)
     try:
         with os.fdopen(fd, "wb") as output:
             output.write(data)

@@ -79,7 +79,7 @@ class Lock:
 
 class Store:
     def __init__(self, home):
-        self.root = Path(home).absolute() / ".delngator"
+        self.root = Path(home).absolute() / ".delgators"
         self.receipt = self.root / "receipt.json"
         self.pending = self.root / "pending.json"
 
@@ -202,10 +202,10 @@ class Store:
     def prune_directories(directories, roots):
         for directory in sorted(directories, key=lambda p: len(Path(p).parts), reverse=True):
             path = Path(directory)
-            if not path.exists() or not any((path / ".delngator-path-check").is_relative_to(root) for root in roots):
+            if not path.exists() or not any((path / ".delgators-path-check").is_relative_to(root) for root in roots):
                 continue
             try:
-                guard(path / ".delngator-path-check", roots)
+                guard(path / ".delgators-path-check", roots)
                 path.rmdir()  # Empty directories only; never recursive.
             except (OSError, Problem):
                 pass

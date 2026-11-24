@@ -167,16 +167,16 @@ def rpc_catalog(executable, tool, *, cwd, timeout=20, provider=None, env=None):
 
     try:
         if tool == "claude":
-            send({"type": "control_request", "request_id": "delngator-models",
+            send({"type": "control_request", "request_id": "delgators-models",
                   "request": {"subtype": "initialize"}})
             response = receive(lambda m: m.get("type") == "control_response" and
-                               m.get("response", {}).get("request_id") == "delngator-models")
+                               m.get("response", {}).get("request_id") == "delgators-models")
             body = response.get("response", {})
             if body.get("subtype") == "error":
                 raise Problem("Claude denied catalog initialization; check its native login/model picker.", 3)
             return body.get("response", {}).get("models", [])
         send({"id": 1, "method": "initialize", "params": {"clientInfo": {
-            "name": "delngator", "title": "DelnGator catalog discovery", "version": "0.1.0"}}})
+            "name": "delgators", "title": "DelGators catalog discovery", "version": "0.1.0"}}})
         init = receive(lambda m: m.get("id") == 1)
         if "error" in init:
             raise Problem("Codex denied catalog initialization; inspect native account permissions.", 3)

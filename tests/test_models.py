@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from delngator_app.common import Problem
-from delngator_app.models import discover_catalog, normalize_catalog, rpc_catalog, select, validate_policy
+from delgators_app.common import Problem
+from delgators_app.models import discover_catalog, normalize_catalog, rpc_catalog, select, validate_policy
 
 
 class ModelTests(unittest.TestCase):
@@ -61,7 +61,7 @@ class ModelTests(unittest.TestCase):
             select(catalog, "del", modality="audio")
 
     def test_failed_discovery_does_not_use_cache(self):
-        with patch("delngator_app.models.run", side_effect=Problem("Permission denied", 3)):
+        with patch("delgators_app.models.run", side_effect=Problem("Permission denied", 3)):
             with self.assertRaisesRegex(Problem, "Permission denied"):
                 discover_catalog("cursor", {"available": True, "executable": "fake"}, cwd=Path.cwd())
 
@@ -99,16 +99,16 @@ for line in sys.stdin:
             original_popen = subprocess.Popen
             def launch(command, **kwargs):
                 return original_popen([sys.executable, str(path)], **kwargs)
-            with patch("delngator_app.models.subprocess.Popen", side_effect=launch):
+            with patch("delgators_app.models.subprocess.Popen", side_effect=launch):
                 self.assertEqual(len(rpc_catalog("fake", "codex", cwd=folder)), 2)
                 self.assertEqual(rpc_catalog("fake", "claude", cwd=folder)[0]["value"], "sonnet")
 
     def test_connected_copilot_is_required_for_native_discovery(self):
         detection = {"available": True, "executable": "opencode"}
-        with patch("delngator_app.models.run", return_value='[{"provider":"openai"}]'):
+        with patch("delgators_app.models.run", return_value='[{"provider":"openai"}]'):
             with self.assertRaisesRegex(Problem, "No GitHub Copilot connection"):
                 discover_catalog("copilot", detection, cwd=Path.cwd())
-        with patch("delngator_app.models.run", side_effect=[
+        with patch("delgators_app.models.run", side_effect=[
                 '[{"provider":"github-copilot"}]',
                 'github-copilot/gpt-6.1-sol\nopenai/gpt-7-sol']):
             catalog = discover_catalog("copilot", detection, cwd=Path.cwd())
@@ -117,7 +117,7 @@ for line in sys.stdin:
     def test_profile_root_is_passed_to_native_discovery_without_global_changes(self):
         before = os.environ.get("CODEX_HOME")
         detection = {"available": True, "executable": "codex", "config_root": "/custom/profile"}
-        with patch("delngator_app.models.rpc_catalog", return_value=["gpt-6-sol"]) as probe:
+        with patch("delgators_app.models.rpc_catalog", return_value=["gpt-6-sol"]) as probe:
             discover_catalog("codex", detection, cwd=Path.cwd())
             self.assertEqual(probe.call_args.kwargs["env"]["CODEX_HOME"], "/custom/profile")
         self.assertEqual(os.environ.get("CODEX_HOME"), before)

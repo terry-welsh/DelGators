@@ -1,31 +1,38 @@
 ![Del waterskiing behind three alligators](assets/del-and-gators.png)
 
-# Del and Gator
+# DelGators
 
-DelnGator gives Codex, Claude Code, Cursor CLI, and OpenCode with GitHub Copilot the same working agreements. Del investigates and agrees on the outcome with you. Del assigns independent problems to Gators with fresh context. Each Gator coordinates its own workers. Workers own bounded outcomes and return verification evidence. Del integrates the results and verifies the final end state. You stay in the main conversation.
+DelGators gives Codex, Claude Code, Cursor CLI, and OpenCode with GitHub Copilot the same working agreements. Del investigates and agrees on the outcome with you. Del assigns independent problems to Gators with fresh context. Each Gator coordinates its own workers. Workers own bounded outcomes and return verification evidence. Del integrates the results and verifies the final end state. You stay in the main conversation.
 
 ## Install from a checkout
 
-Requirements: Python **3.11+**, Git to obtain/update the checkout, and an installed native AI CLI. There are **no pip dependencies**, API keys, administrator privileges, shell-profile edits, or separate launcher required. DelnGator does not install vendor tools or sign you into accounts.
+Requirements: Python **3.11+**, Git to obtain/update the checkout, and an installed native AI CLI. There are **no pip dependencies**, API keys, administrator privileges, shell-profile edits, or separate launcher required. DelGators does not install vendor tools or sign you into accounts.
+
+Clone the repository and open its directory:
+
+~~~sh
+git clone https://github.com/terry-welsh/DelGators.git
+cd DelGators
+~~~
 
 Windows PowerShell, from this checkout:
 
 ~~~powershell
-.\delngator.cmd inspect
-.\delngator.cmd install
+.\delgators.cmd inspect
+.\delgators.cmd install
 ~~~
 
 macOS, Intel or Apple Silicon:
 
 ~~~sh
-sh ./delngator inspect
-sh ./delngator install
+sh ./delgators inspect
+sh ./delgators install
 ~~~
 
-Alternatively run `python delngator.py` on Windows or `python3 delngator.py` on Mac. The entry scripts locate Python; install a compatible version from [python.org](https://www.python.org/downloads/) if necessary.
+Alternatively run `python delgators.py` on Windows or `python3 delgators.py` on Mac. The entry scripts locate Python; install a compatible version from [python.org](https://www.python.org/downloads/) if necessary.
 
 The installer detects actual CLIs and config roots, asks which tools to configure, and explains two activation modes for each:
-- **Explicit:** ask “Use DelnGator” to activate the workflow.
+- **Explicit:** ask “Use DelGators” to activate the workflow.
 - **Automatic:** ordinary new-project requests follow its workflow.
 
 Explicit is the prompt default. It then queries current model catalogs, proposes generic family groupings, and asks for confirmation. It validates the payload, journals changes, installs, and verifies file contents. Restart your native CLI and verify what actually loaded.
@@ -34,19 +41,19 @@ Cursor's editor launcher (`cursor`) does not count as its AI CLI (`agent` or `cu
 
 To have an AI help, open this checkout and say:
 
-> Run DelnGator's inspect command. Explain the detected tools and ask which targets and activation modes I want. Use its dry run to show the changes, then apply my choices through the installer. Surface conflicts instead of editing configuration yourself.
+> Run the DelGators inspect command. Explain the detected tools and ask which targets and activation modes I want. Use its dry run to show the changes, then apply my choices through the installer. Surface conflicts instead of editing configuration yourself.
 
 ## Invoke it in any local repo
 
 Open the project in your **normal vendor CLI**, then say:
 
-> Use DelnGator to investigate this bug and propose the smallest complete fix.
+> Use DelGators to investigate this bug and propose the smallest complete fix.
 
 For planning:
 
-> Use DelnGator to draft a PRD for configurable timeouts. Stay in planning.
+> Use DelGators to draft a PRD for configurable timeouts. Stay in planning.
 
-Codex also supports `$delngator`; Claude and Cursor support `/delngator` when the skill is visible in their menus. Natural language is the common entry point. You do not copy DelnGator into every repo or start a wrapper CLI.
+Codex also supports `$delgators`; Claude and Cursor support `/delgators` when the skill is visible in their menus. Natural language is the common entry point. You do not copy DelGators into every repo or start a wrapper CLI.
 
 The installation applies to this OS user and selected local config roots. Other machines, OS users, WSL environments, and cloud environments require their own setup. Harnesses can discover compatible skills from other tools' directories: selecting one target cannot guarantee the skill is invisible to other tools. Activation rules are per configured target.
 
@@ -66,18 +73,18 @@ The policy is **least capable sufficient**, with risk assessed before each dispa
 - Astra-class equivalents are reserved for Del. Del explains why escalation is necessary and **pauses the task until you explicitly confirm**.
 - Unknown families require classification. Known families resolve current stable versions during work. OpenCode's configured agent models refresh through the installed manager's update command.
 
-Luna/Haiku, Sol/Sonnet, and Astra/Opus are example light/general/deep groupings, not universal benchmarks or price claims. Review the proposed groupings during setup. A `--policy-file` can supply `family_tiers` and `preferred_families` for the generic policy. Deep models remain Del-only and require confirmation. Read [the runtime contract](skills/delngator/references/models.md).
+Luna/Haiku, Sol/Sonnet, and Astra/Opus are example light/general/deep groupings, not universal benchmarks or price claims. Review the proposed groupings during setup. A `--policy-file` can supply `family_tiers` and `preferred_families` for the generic policy. Deep models remain Del-only and require confirmation. Read [the runtime contract](skills/delgators/references/models.md).
 
 ~~~sh
-python delngator.py models --tool codex --role del --json
-python delngator.py models --tool codex --role worker --task-class lookup --json
+python delgators.py models --tool codex --role del --json
+python delgators.py models --tool codex --role worker --task-class lookup --json
 ~~~
 
 Use `python3` where appropriate. Discovery uses Codex's stdio `model/list`, Claude's session initialization, Cursor's model-list command, and OpenCode's connected-provider/model listings. No inference prompt is submitted. Native tools may refresh their own metadata caches.
 
 The helper **recommends**; the native harness executes. The installed skill applies native dispatch controls and verifies the effective model when reported. Main-model changes may require the native picker and your confirmation. Editing a role file does not prove a running conversation changed models.
 
-OpenCode restricts per-call model overrides. Its installer therefore generates model settings for `delngator-gator`, `delngator-worker`, and `delngator-worker-light` from the current Copilot catalog. Dispatch selects the configured agent and omits the model override. Source templates remain unpinned. Routine refresh uses `update --targets copilot`, then `opencode reload`; the skill checks effective agent configuration for project overrides before dispatch. Native restrictions still apply; no global auto-accept setting is enabled.
+OpenCode restricts per-call model overrides. Its installer therefore generates model settings for `delgators-gator`, `delgators-worker`, and `delgators-worker-light` from the current Copilot catalog. Dispatch selects the configured agent and omits the model override. Source templates remain unpinned. Routine refresh uses `update --targets copilot`, then `opencode reload`; the skill checks effective agent configuration for project overrides before dispatch. Native restrictions still apply; no global auto-accept setting is enabled.
 
 Every task ends with an agent-use summary: unique child sessions, Gator/worker/other counts, requested and effective models, and any follow-ups or failed launches. Resuming a child does not create another count. Missing execution evidence is labeled unverified. The main Del session is reported separately. This report is part of the skill workflow, not a billing meter.
 
@@ -105,9 +112,9 @@ Normally, update in place; uninstalling first is not required. From a clean chec
 
 ~~~sh
 git pull --ff-only
-python delngator.py update
-python delngator.py status
-python delngator.py doctor
+python delgators.py update
+python delgators.py status
+python delgators.py doctor
 ~~~
 
 Use `python3` on macOS. After an OpenCode update, run `opencode reload`. Start fresh sessions in each configured harness to load the updated skill instructions.
@@ -117,8 +124,8 @@ Update uses the checkout you ran; it does not fetch code or upgrade vendor CLIs.
 Installation is idempotent. Updates stage and validate a replacement, then remove obsolete owned files using receipts. They do not uninstall the working version first. Receipts record release, full Git commit, dirty-checkout status, content hash, schema, resources, owners, and restoration data. A content hash distinguishes uncommitted changes that a Git hash cannot.
 
 ~~~sh
-python delngator.py uninstall --targets codex,cursor
-python delngator.py uninstall --all
+python delgators.py uninstall --targets codex,cursor
+python delgators.py uninstall --all
 ~~~
 
 Use exact IDs from `status` with `--installation ID` for one profile. Uninstall does not need the vendor CLI or authentication. Shared resources still owned by another installation survive. User additions/unknown files are retained and reported. Only recorded empty directories are removed.
@@ -129,28 +136,28 @@ Legacy manual installations use known paths, exact content, and historical finge
 
 ### Reinstall Codex and OpenCode
 
-For a complete reinstall of those two integrations, run this from your DelnGator checkout on macOS:
+For a complete reinstall of those two integrations, run this from your DelGators checkout on macOS:
 
 ~~~sh
 git switch main
 git pull --ff-only
-python3 delngator.py uninstall --targets codex,copilot
-python3 delngator.py install --targets codex,copilot --activation codex=explicit --activation copilot=explicit --confirm-policy
-python3 delngator.py status
+python3 delgators.py uninstall --targets codex,copilot
+python3 delgators.py install --targets codex,copilot --activation codex=explicit --activation copilot=explicit --confirm-policy
+python3 delgators.py status
 opencode reload
 ~~~
 
-On Windows, use the same commands with `python` instead of `python3`. Use the targets you actually want to reinstall; other installed integrations remain in place. These commands retain explicit activation: ask “Use DelnGator” to start the workflow. `--confirm-policy` accepts the documented model-family policy at setup; deep-model escalation still requires approval for the task.
+On Windows, use the same commands with `python` instead of `python3`. Use the targets you actually want to reinstall; other installed integrations remain in place. These commands retain explicit activation: ask “Use DelGators” to start the workflow. `--confirm-policy` accepts the documented model-family policy at setup; deep-model escalation still requires approval for the task.
 
 Setup configures OpenCode's delegation depth to at least `2` and installs its current Copilot model bindings. Start fresh Codex and OpenCode sessions after reinstalling. If the installer reports an edited-file conflict, review the named file before using the exact-path replacement option described above.
 
 ## History and recovery
 
 ~~~sh
-python delngator.py history
-python delngator.py doctor --recover
-python delngator.py rollback TRANSACTION-ID
-python delngator.py doctor --restore-receipt TRANSACTION-ID
+python delgators.py history
+python delgators.py doctor --recover
+python delgators.py rollback TRANSACTION-ID
+python delgators.py doctor --restore-receipt TRANSACTION-ID
 ~~~
 
 - Recovery finishes cleanup of a committed transaction or restores an interrupted before-state. Later user edits cause a recovery conflict.
@@ -161,17 +168,17 @@ python delngator.py doctor --restore-receipt TRANSACTION-ID
 A self-contained manager survives checkout deletion or movement:
 
 ~~~sh
-python "$HOME/.delngator/manager.pyz" uninstall --all
+python "$HOME/.delgators/manager.pyz" uninstall --all
 ~~~
 
-On PowerShell: `python "$env:USERPROFILE\.delngator\manager.pyz" uninstall --all`. Python 3.11+ remains required.
+On PowerShell: `python "$env:USERPROFILE\.delgators\manager.pyz" uninstall --all`. Python 3.11+ remains required.
 
 History remains local after uninstall and includes previous instruction/file contents: treat it as private. After every target is removed, explicitly discard it with `history --purge`. Unknown files are preserved; the empty state directory may remain. Purging removes snapshot-based recovery.
 
 ## Automation and overrides
 
 ~~~sh
-python delngator.py install --targets codex --activation codex=explicit --confirm-policy --non-interactive --json --dry-run
+python delgators.py install --targets codex --activation codex=explicit --confirm-policy --non-interactive --json --dry-run
 ~~~
 
 Remove `--dry-run` to apply the reviewed choices. `--json` never prompts. Exit codes: 0 success; 1 other errors; 2 conflict; 3 missing input, discovery failure, or confirmation required; 4 recovery/schema/lock problem. JSON output never includes snapshot bytes or raw auth output.
@@ -180,7 +187,7 @@ Remove `--dry-run` to apply the reviewed choices. `--json` never prompts. Exit c
 
 ## Verification and compatibility
 
-File validation is automatic. **Native loading and live delegation remain separately unverified** until exercised in the actual CLI. Cursor requires local plugin imports to be allowed; enterprise policy may block them. DelnGator reports the needed native action instead of bypassing it.
+File validation is automatic. **Native loading and live delegation remain separately unverified** until exercised in the actual CLI. Cursor requires local plugin imports to be allowed; enterprise policy may block them. DelGators reports the needed native action instead of bypassing it.
 
 | Target | Deployment | Verification in this checkout |
 | --- | --- | --- |
@@ -196,7 +203,7 @@ Preflight conservatively requires Codex 0.172.0+, Claude 2.1.128+, OpenCode 2.0.
 
 ~~~sh
 python -m unittest discover -s tests -v
-python -m compileall -q delngator_app tests
+python -m compileall -q delgators_app tests
 ~~~
 
 This repository does not run automated GitHub Actions builds or checks. Run the commands above locally when you want to validate changes. Tests use fake CLIs and temporary homes, never live configuration. Use [the manual trial](trial.md) for end-to-end handoff, escalation, and test-first acceptance. Live inference consumes normal account usage.

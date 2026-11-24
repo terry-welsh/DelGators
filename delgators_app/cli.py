@@ -43,7 +43,7 @@ def output(value, machine):
 
 
 def parser():
-    p = argparse.ArgumentParser(description="Install, inspect, and remove DelnGator safely (Python 3.11+).")
+    p = argparse.ArgumentParser(description="Install, inspect, and remove DelGators safely (Python 3.11+).")
     p.add_argument("command", nargs="?", default="inspect", choices=(
         "inspect", "install", "update", "uninstall", "status", "doctor", "history", "rollback", "models"))
     p.add_argument("transaction", nargs="?", help="Committed transaction ID for rollback")
@@ -58,7 +58,7 @@ def parser():
     p.add_argument("--policy-file", type=Path, help="JSON family preferences/classifications, without pinned model versions")
     p.add_argument("--catalog-file", type=Path, help="Current native-picker catalog supplied by the user")
     p.add_argument("--replace", action="append", default=[], type=Path, help="After review, snapshot and replace/remove this exact conflicting resource")
-    p.add_argument("--adopt-legacy", action="store_true", help="Take ownership of recognized pre-installer DelnGator artifacts")
+    p.add_argument("--adopt-legacy", action="store_true", help="Take ownership of recognized pre-installer DelGators artifacts")
     p.add_argument("--all", action="store_true", help="Select all recorded installations for uninstall")
     p.add_argument("--installation", action="append", help="Exact installation ID from status, for selective uninstall")
     p.add_argument("--recover", action="store_true", help="With doctor, recover an interrupted transaction")
@@ -214,7 +214,7 @@ def main(argv=None):
                     if no_prompt:
                         raise Problem(f"Choose --activation {tool}=explicit or {tool}=automatic.", 3)
                     activations[tool] = ask(
-                        f"{tool}: explicit means ask 'Use DelnGator'; automatic means ordinary project requests follow its workflow. Choose explicit/automatic", "explicit")
+                        f"{tool}: explicit means ask 'Use DelGators'; automatic means ordinary project requests follow its workflow. Choose explicit/automatic", "explicit")
                 if activations[tool] not in ("explicit", "automatic"):
                     raise Problem("Activation must be explicit or automatic.", 3)
             policy = None

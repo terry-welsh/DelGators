@@ -120,7 +120,7 @@ class Engine:
                                ("create" if c["before"] is None else "replace")} for c in changes],
                   "verification": "files_validated; native loading and live behavior unverified",
                   "manager": str(manager),
-                  "next": "Start a fresh native CLI session and ask it to identify DelnGator and both roles."}
+                  "next": "Start a fresh native CLI session and ask it to identify DelGators and both roles."}
         if dry_run or unchanged:
             return report
         report["transaction"] = self.store.transact(changes, state, list(allowed), "install/update",

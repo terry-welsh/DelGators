@@ -20,16 +20,16 @@ class Source:
                         self.files[name[8:]] = archive.read(name)
                 self.version = json.loads(archive.read("build.json"))
                 self.code = {name: archive.read(name) for name in archive.namelist()
-                             if name.startswith("delngator_app/") and name.endswith(".py")}
+                             if name.startswith("delgators_app/") and name.endswith(".py")}
             return
         for relative in ("skills", "adapters"):
             for path in sorted((self.root / relative).rglob("*")):
                 if path.is_file():
                     self.files[path.relative_to(self.root).as_posix()] = path.read_bytes()
-        for relative in ("global-rules.md", "VERSION", "delngator.py", "delngator", "delngator.cmd"):
+        for relative in ("global-rules.md", "VERSION", "delgators.py", "delgators", "delgators.cmd"):
             self.files[relative] = (self.root / relative).read_bytes()
         self.code = {p.relative_to(self.root).as_posix(): p.read_bytes()
-                     for p in sorted((self.root / "delngator_app").glob("*.py"))}
+                     for p in sorted((self.root / "delgators_app").glob("*.py"))}
         payload_hash = digest(b"".join(name.encode() + b"\0" + content + b"\0"
                                       for name, content in sorted({**self.files, **self.code}.items())))
         try:
@@ -50,7 +50,7 @@ class Source:
         output = io.BytesIO()
         entries = {**self.code, **{"payload/" + k: v for k, v in self.files.items()},
                    "build.json": json.dumps(self.version, sort_keys=True).encode(),
-                   "__main__.py": b"from delngator_app.cli import main\nmain()\n"}
+                   "__main__.py": b"from delgators_app.cli import main\nmain()\n"}
         with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
             for name, content in sorted(entries.items()):
                 info = zipfile.ZipInfo(name, date_time=(2020, 1, 1, 0, 0, 0))

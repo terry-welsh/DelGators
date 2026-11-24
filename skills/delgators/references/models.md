@@ -79,8 +79,8 @@ OpenCode's `subagent.model` argument is restricted to a particular model named b
 the user. Do not ask for that name on each routine dispatch or treat a general
 standing policy as permission to override the native tool's instruction.
 Instead, install/update generates account-specific model bindings from the live
-Copilot catalog: `delngator-gator` and `delngator-worker` use general models;
-`delngator-worker-light` uses the lookup/mechanical selection (general fallback
+Copilot catalog: `delgators-gator` and `delgators-worker` use general models;
+`delgators-worker-light` uses the lookup/mechanical selection (general fallback
 when no light model is available). The portable templates remain unpinned.
 Install/update also ensures `experimental.subagent_depth` is at least `2` in the
 global OpenCode configuration, preserving a higher existing value. The managed
@@ -111,7 +111,7 @@ metadata where available. A resumed child keeps its ID and is counted once;
 forward descendant entries when nested workers run. If nesting is unavailable,
 Gator returns briefs and Del dispatches the configured workers directly.
 
-Del can launch multiple new sessions using the same `delngator-gator` agent ID.
+Del can launch multiple new sessions using the same `delgators-gator` agent ID.
 Omit `sessionID` for each new problem; include it only when continuing that same
 Gator's work. Each Gator can similarly launch multiple worker sessions from the
 configured worker profiles. Depth `2` permits both levels; it does not prescribe

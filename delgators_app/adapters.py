@@ -74,12 +74,12 @@ def block(content):
     """Return one intact marked block, rejecting duplicates and broken markers."""
     text = (content or b"").decode("utf-8-sig")
     if text.count(BEGIN) != text.count(END) or text.count(BEGIN) > 1:
-        raise Problem("Duplicate or malformed DelnGator instruction markers; review the file.", 2)
+        raise Problem("Duplicate or malformed DelGators instruction markers; review the file.", 2)
     if BEGIN not in text:
         return None
     start, stop = text.index(BEGIN), text.index(END) + len(END)
     if stop < start:
-        raise Problem("DelnGator instruction markers are reversed.", 2)
+        raise Problem("DelGators instruction markers are reversed.", 2)
     return text[start:stop].encode("utf-8")
 
 
@@ -102,21 +102,21 @@ def legacy_known(content, path, source):
 
 def inventory_legacy(roots, home, source):
     candidates = []
-    skills = [Path(home) / ".agents/skills/delngator",
-              roots["claude"] / "skills/delngator", roots["cursor"] / "skills/delngator",
-              roots["copilot"] / "skills/delngator"]
+    skills = [Path(home) / ".agents/skills/delgators",
+              roots["claude"] / "skills/delgators", roots["cursor"] / "skills/delgators",
+              roots["copilot"] / "skills/delgators"]
     for folder in skills:
         if folder.is_dir() and not folder.is_symlink():
             for path in folder.rglob("*"):
                 if path.is_file() and not path.is_symlink():
                     candidates.append(path)
-    cursor_plugin = roots["cursor"] / "plugins/local/delngator"
+    cursor_plugin = roots["cursor"] / "plugins/local/delgators"
     if cursor_plugin.is_dir() and not cursor_plugin.is_symlink():
         candidates.extend(p for p in cursor_plugin.rglob("*") if p.is_file() and not p.is_symlink())
     for tool, root in roots.items():
         for name in ("gator", "worker", "worker-light", "worker-standard", "worker-strong"):
             extension = ".toml" if tool == "codex" else ".md"
-            path = root / "agents" / ("delngator-" + name + extension)
+            path = root / "agents" / ("delgators-" + name + extension)
             if path.is_file():
                 candidates.append(path)
         instructions = root / ("CLAUDE.md" if tool == "claude" else "AGENTS.md")
@@ -135,16 +135,16 @@ def inventory_legacy(roots, home, source):
 
 def make_manifest(tool, root, home, source, activation, *, catalog=None, policy=None):
     root, home = Path(root), Path(home)
-    prefix = root / "plugins/local/delngator" if tool == "cursor" else root
-    skill_dir = home / ".agents/skills/delngator" if tool == "codex" else prefix / "skills/delngator"
+    prefix = root / "plugins/local/delgators" if tool == "cursor" else root
+    skill_dir = home / ".agents/skills/delgators" if tool == "codex" else prefix / "skills/delgators"
     resources = []
 
     def add(path, data, kind="file"):
         resources.append({"kind": kind, "path": str(path.absolute()), "content": data})
 
     for name, data in source.files.items():
-        if name.startswith("skills/delngator/"):
-            add(skill_dir / name[len("skills/delngator/"):], data)
+        if name.startswith("skills/delgators/"):
+            add(skill_dir / name[len("skills/delgators/"):], data)
     if tool == "codex":
         add(skill_dir / "agents/openai.yaml",
             ("policy:\n  allow_implicit_invocation: " +
@@ -173,12 +173,12 @@ def make_manifest(tool, root, home, source, activation, *, catalog=None, policy=
         if catalog is None:
             raise Problem("OpenCode agent setup needs a current Copilot catalog. Run install/update through the CLI.", 3)
         bindings = {
-            "delngator-gator.md": select(catalog, "gator", policy=policy)["dispatch_model"],
-            "delngator-worker.md": select(catalog, "worker", "behavior", policy=policy)["dispatch_model"],
-            "delngator-worker-light.md": select(catalog, "worker", "lookup", policy=policy)["dispatch_model"],
+            "delgators-gator.md": select(catalog, "gator", policy=policy)["dispatch_model"],
+            "delgators-worker.md": select(catalog, "worker", "behavior", policy=policy)["dispatch_model"],
+            "delgators-worker-light.md": select(catalog, "worker", "lookup", policy=policy)["dispatch_model"],
         }
-        worker = next(r for r in resources if Path(r["path"]).name == "delngator-worker.md")
-        add(prefix / "agents/delngator-worker-light.md", worker["content"])
+        worker = next(r for r in resources if Path(r["path"]).name == "delgators-worker.md")
+        add(prefix / "agents/delgators-worker-light.md", worker["content"])
         for resource in resources:
             model = bindings.get(Path(resource["path"]).name)
             if model is None:
@@ -188,11 +188,11 @@ def make_manifest(tool, root, home, source, activation, *, catalog=None, policy=
                 raise Problem("Portable roles must not pin a model; use runtime dispatch/policy.")
             resource["content"] = text.replace("---\n", "---\nmodel: " + json.dumps(model) + "\n", 1).encode()
             resource["configured_model"] = model
-    runtime = (f"\n\nRuntime: {home / '.delngator/manager.pyz'}\n"
+    runtime = (f"\n\nRuntime: {home / '.delgators/manager.pyz'}\n"
                f"Harness: {tool}. Read the installed model-selection reference before dispatch.\n")
     # Keep host/account context in the role itself, not in the shared portable skill.
     for resource in resources:
-        if "/agents/delngator-" in resource["path"].replace("\\", "/"):
+        if "/agents/delgators-" in resource["path"].replace("\\", "/"):
             if tool == "codex":
                 text = resource["content"].decode()
                 # TOML string append uses json escaping, which is valid basic TOML here.
@@ -205,16 +205,16 @@ def make_manifest(tool, root, home, source, activation, *, catalog=None, policy=
     instructions = source.files["global-rules.md"].decode().strip()
     if activation == "explicit":
         instructions = instructions.replace(
-            "Use the delngator skill for new project work, including a request, ticket, or PRD.",
-            "Use the delngator skill only when the user explicitly requests DelnGator. "
+            "Use the delgators skill for new project work, including a request, ticket, or PRD.",
+            "Use the delgators skill only when the user explicitly requests DelGators. "
             "Matching a task description alone does not activate this workflow.")
     instructions = instructions.replace(END, runtime + "\n" + END)
     if tool == "cursor":
         add(prefix / ".cursor-plugin/plugin.json", (json.dumps({
-            "name": "delngator", "version": source.version["release"],
-            "description": "DelnGator workflow, roles, and live model policy",
+            "name": "delgators", "version": source.version["release"],
+            "description": "DelGators workflow, roles, and live model policy",
             "skills": "./skills", "agents": "./agents", "rules": "./rules"}, indent=2) + "\n").encode())
-        add(prefix / "rules/delngator.mdc", ("---\nalwaysApply: true\n---\n\n" + instructions + "\n").encode())
+        add(prefix / "rules/delgators.mdc", ("---\nalwaysApply: true\n---\n\n" + instructions + "\n").encode())
     else:
         instruction_path = root / ("CLAUDE.md" if tool == "claude" else "AGENTS.md")
         # A Codex override shadows AGENTS.md; configure the effective instruction source.

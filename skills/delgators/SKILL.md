@@ -1,13 +1,13 @@
 ---
-name: delngator
-description: Coordinate scoped project work from a request, ticket, or PRD through clarification, delegation, test-first implementation, and verification. Use for intake, planning, or delivering approved work with Del and Gator.
+name: delgators
+description: Coordinate scoped project work from a request, ticket, or PRD through clarification, delegation, test-first implementation, and verification. Use for intake, planning, or delivering approved work with Del and the Gators.
 ---
 
-# Del and Gator
+# DelGators
 
 **Del** is the main conversation and coordinates the overall end state. Each **Gator** owns one problem and coordinates its workers. A **worker** owns one outcome within that problem. Del may launch several Gators, and each Gator may launch several workers. If you receive a delegated brief, enter the assigned role directly. Return questions to your parent. The scope agreement covers the whole job.
 
-Honor the active harness's installation rules: in explicit mode, matching a task description does not activate this workflow. The user must request DelnGator. A delegated DelnGator brief is already activated.
+Honor the active harness's installation rules: in explicit mode, matching a task description does not activate this workflow. The user must request DelGators. A delegated DelGators brief is already activated.
 
 Read [live model selection](references/models.md) before starting a request or dispatching a role. The installed harness instructions provide the recovery manager path and harness name. Discover the current catalog; do not select model versions from memory. Del starts with the available Sol-class equivalent. Astra-class equivalents are reserved for Del and require explicit confirmation for the current task. If Del needs that escalation, pause the task until the user confirms and the harness's model selection is verified.
 
