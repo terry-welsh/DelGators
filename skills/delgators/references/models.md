@@ -45,10 +45,13 @@ sufficiently mitigate risk? Model generation numbers do not answer that question
 - `deep`: exceptional reasoning that Del considers impossible to handle
   adequately in the general class. This class is prohibited for Gator/workers.
 
+For workers, request low reasoning effort when supported by both the selected model and native dispatcher.
+Only lookup and mechanical briefs are eligible for worker dispatch. Keep behavior and architecture decisions with the coordinator.
+
 Refresh discovery immediately before each dispatch:
 
 ```text
-python "<Runtime>" models --tool <Harness> --project "<project directory>" --role worker --task-class behavior --json
+python "<Runtime>" models --tool <Harness> --project "<project directory>" --role worker --task-class mechanical --json
 ```
 
 Use `--role gator` for coordination, or `--modality image` when image input is
@@ -79,9 +82,7 @@ OpenCode's `subagent.model` argument is restricted to a particular model named b
 the user. Do not ask for that name on each routine dispatch or treat a general
 standing policy as permission to override the native tool's instruction.
 Instead, install/update generates account-specific model bindings from the live
-Copilot catalog: `delgators-gator` and `delgators-worker` use general models;
-`delgators-worker-light` uses the lookup/mechanical selection (general fallback
-when no light model is available). The portable templates remain unpinned.
+Copilot catalog. Gator uses general. Both worker profiles use light and are omitted when no eligible light model is available. The portable templates remain unpinned.
 Install/update also ensures `experimental.subagent_depth` is at least `2` in the
 global OpenCode configuration, preserving a higher existing value. The managed
 config file is snapshotted for rollback/uninstall; later user edits cause a

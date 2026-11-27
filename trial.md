@@ -2,14 +2,11 @@
 
 Copy [timeout_setting.py](examples/timeout_setting.py) into a new scratch directory with Python 3 available. Open that directory in a fresh session in your configured tool. This trial deliberately requires delegation for a tiny change so you can see the handoffs.
 
-1. Send the request below. Del should describe the scope and verification and wait for your agreement.
-2. Confirm the scope. Watch which agents actually start in the tool's activity view. If nesting is unavailable, look for Gator's brief followed by Del launching the worker. Record which path worked.
-3. When the worker's question reaches the main conversation, answer “Use 30 minutes.” The worker should receive that decision before it writes the behavior test.
-4. Check the diff and the test output. The first failing assertion should show a value mismatch. An import error alone does not demonstrate the requested change. The final check should pass for the chosen value. Record any missing handoff or evidence.
-
-> Use DelGators to change the default timeout to our team's new default. The deliverables are the updated function and a unittest for its new behavior. For this trial, delegate even though the edit is small. After scope approval, have the worker investigate the new default and surface any missing decision through Gator and Del. I want to exercise that path. Once I answer, run the test against the baseline before changing the function. Use Python's standard library and report the exact commands and outcomes.
-
-For a second check, start a fresh session and ask “Draft a short PRD for making the timeout configurable. Stay in planning.” Read the draft against your stated goal. There should be no implementation edits or test run for this request.
+1. Ask: "Use DelGators to plan a change to the team's default timeout and a unittest. Use a Gator even for this small trial." The planning Gator should identify the missing value and route the question through Del before implementation dispatch.
+2. While it waits, ask Del to queue a separate documentation request. Check both item IDs and priorities. Answer the timeout question with "Use 30 minutes." Verify the Gator receives the answer.
+3. Review the PRD, amend it, and explicitly hand the selected revision to execution Del in a fresh session. Inspect the native dispatch arguments and actual session metadata. The light worker should receive the decided value, allowed files, and the failing-then-passing timeout check. With nesting unavailable, inspect Del's direct dispatch of the same brief.
+4. Check the diff, evidence and inbox status. Only the timeout item should be complete. Repeat the handoff from its Markdown path in a scratch checkout with an empty inbox.
+5. Separately, introduce a conflicting fixture after planning. Verify the worker reports that unexpected conflict before guessing, Gator investigates, and only the affected work pauses for any needed user decision.
 
 ## Check task branches
 

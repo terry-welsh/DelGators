@@ -100,7 +100,7 @@ class LifecycleTests(unittest.TestCase):
             return json.loads(fields.get("model", "null"))
 
         self.assertEqual(model("delgators-gator"), "github-copilot/gpt-6.1-sol")
-        self.assertEqual(model("delgators-worker"), "github-copilot/gpt-6.1-sol")
+        self.assertEqual(model("delgators-worker"), "github-copilot/gpt-6.1-luna")
         self.assertEqual(model("delgators-worker-light"), "github-copilot/gpt-6.1-luna")
         self.assertEqual(self.cli("update", "--targets", "copilot", "--catalog-file",
                                   str(self.catalog))["status"], "unchanged")
@@ -109,8 +109,9 @@ class LifecycleTests(unittest.TestCase):
         self.catalog.write_text(json.dumps(catalog))
         self.cli("update", "--targets", "copilot", "--catalog-file", str(self.catalog),
                  entry=self.home / ".delgators/manager.pyz")
-        for name in ("delgators-gator", "delgators-worker", "delgators-worker-light"):
-            self.assertEqual(model(name), "github-copilot/gpt-7-sol")
+        self.assertEqual(model("delgators-gator"), "github-copilot/gpt-7-sol")
+        for name in ("delgators-worker", "delgators-worker-light"):
+            self.assertFalse((agents / (name + ".md")).exists())
         self.cli("uninstall", "--targets", "copilot")
         self.assertFalse((agents / "delgators-worker-light.md").exists())
 

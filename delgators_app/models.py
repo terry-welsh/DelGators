@@ -292,7 +292,7 @@ def latest(models):
     return list(grouped.values())
 
 
-def select(catalog, role, task_class="behavior", *, approved_deep=False, modality=None, policy=None):
+def select(catalog, role, task_class=None, *, approved_deep=False, modality=None, policy=None):
     policy = policy or DEFAULT_POLICY
     models = [m for m in catalog["models"] if not m["preview"]]
     if modality:
@@ -300,15 +300,16 @@ def select(catalog, role, task_class="behavior", *, approved_deep=False, modalit
         models = [m for m in models if m["modalities"] and modality in m["modalities"]]
     if role != "del" and task_class == "deep":
         raise Problem("Deep reasoning is reserved for Del. Return this decision to Del; do not dispatch a deep worker.", 3)
-    required = "general" if role in ("del", "gator") or task_class not in ("lookup", "mechanical") else "light"
+    task_class = task_class or ("mechanical" if role == "worker" else "behavior")
+    if role == "worker" and task_class not in ("lookup", "mechanical"):
+        raise Problem("Gator must resolve the decisions or split this brief before worker dispatch.", 3)
+    required = "light" if role == "worker" else "general"
     if task_class == "deep":
         required = "deep"
-    tiers = ("light", "general") if required == "light" else (required,)
-    candidates = []
-    for tier in tiers:
-        candidates = latest([m for m in models if m["tier"] == tier])
-        if candidates:
-            break
+    candidates = latest([m for m in models if m["tier"] == required])
+    if not candidates and role == "worker":
+        raise Problem("No dispatchable light worker. Gator must own or defer the task.", 3,
+                      {"reason": "light_unavailable"})
     if not candidates:
         raise Problem("No verified model satisfies this role and risk class. Pause and review the native picker list.", 3,
                       {"unknown_families": [m["id"] for m in models if m["tier"] is None]})
@@ -329,3 +330,12 @@ def select(catalog, role, task_class="behavior", *, approved_deep=False, modalit
                        if needs_approval else "Lowest approved capability class for the task's supplied risk classification."),
             "source": catalog["source"], "freshness": catalog["freshness"],
             "execution_verified": False}
+
+
+def worker_availability(catalog, policy):
+    try:
+        return select(catalog, "worker", "lookup", policy=policy)
+    except Problem as error:
+        if error.details.get("reason") != "light_unavailable":
+            raise
+        return {"status": "unavailable", "reason": str(error)}

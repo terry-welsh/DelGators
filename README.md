@@ -57,6 +57,12 @@ Codex also supports `$delgators`; Claude and Cursor support `/delgators` when th
 
 The installation applies to this OS user and selected local config roots. Other machines, OS users, WSL environments, and cloud environments require their own setup. Harnesses can discover compatible skills from other tools' directories: selecting one target cannot guarantee the skill is invisible to other tools. Activation rules are per configured target.
 
+## Project conversations
+
+Invoke DelGators once in a project chat. Send new requests, clarifications, priorities and answers there. Del tracks work in a local SQLite inbox per project and gives you a Markdown PRD revision to review. Tell Del which revision to build in the same or a fresh session. Work advances while Del is active.
+
+Run `python delgators.py inbox list --project PATH` from the checkout or invoke the installed manager by absolute path from another directory. Use `inbox --help` for commands. [Inbox commands and PRD handoff](skills/delgators/references/inbox.md)
+
 ## Parallel Gators and workers
 
 Del decides how many Gators are appropriate for the agreed outcome. Independent problems can run in parallel, each in a new Gator session with a focused brief and fresh context. A Gator may coordinate several workers within its assigned problem. Del sequences dependent problems and integrates all results. Resume an existing Gator for follow-up work on the same problem; use a new session for a new problem.
@@ -67,8 +73,7 @@ The configured Gator profile is reusable: multiple sessions can use it at once. 
 
 The policy is **least capable sufficient**, with risk assessed before each dispatch:
 - Del starts with the current available Sol-class model or its confirmed equivalent.
-- Bounded lookup/mechanical work can use Luna-class equivalents. Behavior changes and difficult scoped work use general models with adequate supported effort.
-- Gator and workers can share a general model. Roles are not permanently tied to different model classes.
+- Gators use general models to settle design and behavior. Workers execute bounded lookup or mechanical briefs on light models. When light is unavailable the coordinator owns or defers the work.
 - Installing the policy gives standing authorization for routine light/general choices on the same provider/account. These choices need no repeated model confirmation across the supported harnesses.
 - Astra-class equivalents are reserved for Del. Del explains why escalation is necessary and **pauses the task until you explicitly confirm**.
 - Unknown families require classification. Known families resolve current stable versions during work. OpenCode's configured agent models refresh through the installed manager's update command.

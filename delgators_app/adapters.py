@@ -154,7 +154,7 @@ def make_manifest(tool, root, home, source, activation, *, catalog=None, policy=
         if name.startswith("adapters/" + adapter + "/"):
             add(prefix / "agents" / Path(name).name, data)
     if tool == "copilot":
-        from .models import select
+        from .models import select, worker_availability
         from .opencode_config import ensure_nesting, parse_config
         settings_paths = [root / "opencode.json", root / "opencode.jsonc"]
         settings = []
@@ -174,11 +174,15 @@ def make_manifest(tool, root, home, source, activation, *, catalog=None, policy=
             raise Problem("OpenCode agent setup needs a current Copilot catalog. Run install/update through the CLI.", 3)
         bindings = {
             "delgators-gator.md": select(catalog, "gator", policy=policy)["dispatch_model"],
-            "delgators-worker.md": select(catalog, "worker", "behavior", policy=policy)["dispatch_model"],
-            "delgators-worker-light.md": select(catalog, "worker", "lookup", policy=policy)["dispatch_model"],
         }
+        light = worker_availability(catalog, policy)
         worker = next(r for r in resources if Path(r["path"]).name == "delgators-worker.md")
-        add(prefix / "agents/delgators-worker-light.md", worker["content"])
+        if light["status"] == "unavailable":
+            resources.remove(worker)
+        else:
+            add(prefix / "agents/delgators-worker-light.md", worker["content"])
+            bindings.update({name: light["dispatch_model"] for name in
+                             ("delgators-worker.md", "delgators-worker-light.md")})
         for resource in resources:
             model = bindings.get(Path(resource["path"]).name)
             if model is None:

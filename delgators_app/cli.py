@@ -10,7 +10,7 @@ import sys
 from .adapters import discover, inventory_legacy, roots_for
 from .common import Problem, TOOLS, canonical, run
 from .engine import Engine
-from .models import DEFAULT_POLICY, discover_catalog, select, validate_policy
+from .models import DEFAULT_POLICY, discover_catalog, select, validate_policy, worker_availability
 from .source import Source
 from .storage import Lock
 
@@ -43,7 +43,7 @@ def output(value, machine):
 
 
 def parser():
-    p = argparse.ArgumentParser(description="Install, inspect, and remove DelGators safely (Python 3.11+).")
+    p = argparse.ArgumentParser(description="Manage DelGators. For project work, use delgators inbox --help (Python 3.11+).")
     p.add_argument("command", nargs="?", default="inspect", choices=(
         "inspect", "install", "update", "uninstall", "status", "doctor", "history", "rollback", "models"))
     p.add_argument("transaction", nargs="?", help="Committed transaction ID for rollback")
@@ -68,7 +68,7 @@ def parser():
     p.add_argument("--provider", help="Explicit native provider (Copilot target stays within GitHub Copilot)")
     p.add_argument("--project", type=Path, default=Path.cwd(), help="Project context for model discovery")
     p.add_argument("--role", choices=("del", "gator", "worker"))
-    p.add_argument("--task-class", choices=("lookup", "mechanical", "behavior", "architecture", "deep"), default="behavior")
+    p.add_argument("--task-class", choices=("lookup", "mechanical", "behavior", "architecture", "deep"))
     p.add_argument("--modality", choices=("text", "image", "audio"))
     p.add_argument("--allowed-model", action="append", help="Intersect the live catalog with model IDs supported by the current native dispatcher")
     p.add_argument("--confirmed-deep", action="store_true", help="Record explicit user confirmation of this Del escalation")
@@ -76,6 +76,24 @@ def parser():
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["inbox"]:
+        try:
+            import sqlite3
+            from .inbox import arguments as inbox_arguments, run_inbox
+        except ModuleNotFoundError as error:
+            if error.name not in ("sqlite3", "_sqlite3"):
+                raise
+            output({"status": "blocked", "message": "The project inbox requires Python with SQLite support."},
+                   "--json" in argv)
+            raise SystemExit(3)
+        args = inbox_arguments(argv[1:])
+        try:
+            output(run_inbox(args), args.json)
+        except (Problem, OSError, ValueError, sqlite3.Error) as error:
+            output({"status": "blocked", "message": str(error)}, args.json)
+            raise SystemExit(getattr(error, "code", 1))
+        return
     args = parser().parse_args(argv)
     try:
         if platform.system() not in ("Windows", "Darwin", "Linux"):
@@ -230,7 +248,7 @@ def main(argv=None):
                 suggestions[tool] = {"catalog_source": catalog["source"], "provider": catalog["provider"],
                                      "models": catalog["models"],
                                      "del": select(catalog, "del", policy=chosen_policy),
-                                     "worker_lookup": select(catalog, "worker", "lookup", policy=chosen_policy)}
+                                     "worker_lookup": worker_availability(catalog, chosen_policy)}
             if not args.confirm_policy and args.command != "update":
                 if no_prompt:
                     raise Problem("Review model-family suggestions and pass --confirm-policy to accept the generic policy.",

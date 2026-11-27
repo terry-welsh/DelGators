@@ -18,7 +18,11 @@ class ModelTests(unittest.TestCase):
     def test_newest_numeric_version_in_family_is_selected(self):
         catalog = self.catalog(["gpt-6-luna", "gpt-6.2-luna", "gpt-6.10-luna", "gpt-6.1-sol"])
         self.assertEqual(select(catalog, "worker", "lookup")["model"], "gpt-6.10-luna")
-        self.assertEqual(select(catalog, "worker", "behavior")["model"], "gpt-6.1-sol")
+        self.assertEqual(select(catalog, "worker")["model"], "gpt-6.10-luna")
+        with self.assertRaises(Problem):
+            select(catalog, "worker", "behavior")
+        with self.assertRaises(Problem):
+            select(self.catalog(["gpt-6-sol"]), "worker", "mechanical")
         self.assertEqual(select(catalog, "del")["model"], "gpt-6.1-sol")
 
     def test_default_claude_picker_slot_uses_reported_family(self):
