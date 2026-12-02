@@ -71,14 +71,15 @@ The configured Gator profile is reusable: multiple sessions can use it at once. 
 
 ## Models during work
 
-The policy is **least capable sufficient**, with risk assessed before each dispatch:
-- Del starts with the current available Sol-class model or its confirmed equivalent.
+Del uses the model you selected in the current session. You can invoke DelGators on Astra or any other model without a second confirmation.
+
+Child dispatch uses the **least capable sufficient** model.
+
 - Gators use general models to settle design and behavior. Workers execute bounded lookup or mechanical briefs on light models. When light is unavailable the coordinator owns or defers the work.
 - Installing the policy gives standing authorization for routine light/general choices on the same provider/account. These choices need no repeated model confirmation across the supported harnesses.
-- Astra-class equivalents are reserved for Del. Del explains why escalation is necessary and **pauses the task until you explicitly confirm**.
-- Unknown families require classification. Known families resolve current stable versions during work. OpenCode's configured agent models refresh through the installed manager's update command.
+- Child models from unknown families require classification. Known families resolve current stable versions during work. OpenCode's configured agent models refresh through the installed manager's update command.
 
-Luna/Haiku, Sol/Sonnet, and Astra/Opus are example light/general/deep groupings, not universal benchmarks or price claims. Review the proposed groupings during setup. A `--policy-file` can supply `family_tiers` and `preferred_families` for the generic policy. Deep models remain Del-only and require confirmation. Read [the runtime contract](skills/delgators/references/models.md).
+Luna/Haiku, Sol/Sonnet, and Astra/Opus are example light/general/deep groupings, not universal benchmarks or price claims. Review the proposed groupings during setup. A `--policy-file` can supply `family_tiers` and `preferred_families` for the generic policy. Read [the runtime contract](skills/delgators/references/models.md).
 
 ~~~sh
 python delgators.py models --tool codex --role del --json
@@ -87,7 +88,7 @@ python delgators.py models --tool codex --role worker --task-class lookup --json
 
 Use `python3` where appropriate. Discovery uses Codex's stdio `model/list`, Claude's session initialization, Cursor's model-list command, and OpenCode's connected-provider/model listings. No inference prompt is submitted. Native tools may refresh their own metadata caches.
 
-The helper **recommends**; the native harness executes. The installed skill applies native dispatch controls and verifies the effective model when reported. Main-model changes may require the native picker and your confirmation. Editing a role file does not prove a running conversation changed models.
+The helper **recommends**; the native harness executes. The installed skill applies native dispatch controls and verifies the effective model when reported. Use the native picker to change your session model. Editing a role file does not prove a running conversation changed models.
 
 OpenCode restricts per-call model overrides. Its installer therefore generates model settings for `delgators-gator`, `delgators-worker`, and `delgators-worker-light` from the current Copilot catalog. Dispatch selects the configured agent and omits the model override. Source templates remain unpinned. Routine refresh uses `update --targets copilot`, then `opencode reload`; the skill checks effective agent configuration for project overrides before dispatch. Native restrictions still apply; no global auto-accept setting is enabled.
 
@@ -109,7 +110,7 @@ If discovery fails, work pauses. Check the native login/picker and provide its a
 
 Pass `--catalog-file picker.json`. Multiple targets use `{"catalogs": {"codex": {"tool": "codex", "models": ["ACTUAL-PICKER-ID"]}}}`. Copy actual IDs; placeholders are not model names. An optional absolute `project` field scopes a supplied list to that repo. For an unknown family, use an entry such as `{"id": "ACTUAL-ID", "family": "confirmed-family", "tier": "general"}`. Copilot entries must have their native `github-copilot/` or `github-copilot-enterprise/` prefix.
 
-The escalation gate is a workflow contract and nonzero helper result, not an access-control system. `--confirmed-deep` records that explicit confirmation occurred for this task; it cannot independently prove the user gave it.
+For `--role del`, the helper returns `use_current_session` without consulting a catalog. Only the native harness can report the active model ID.
 
 ## Update and uninstall
 
@@ -152,7 +153,7 @@ python3 delgators.py status
 opencode reload
 ~~~
 
-On Windows, use the same commands with `python` instead of `python3`. Use the targets you actually want to reinstall; other installed integrations remain in place. These commands retain explicit activation: ask “Use DelGators” to start the workflow. `--confirm-policy` accepts the documented model-family policy at setup; deep-model escalation still requires approval for the task.
+On Windows, use the same commands with `python` instead of `python3`. Use the targets you actually want to reinstall; other installed integrations remain in place. These commands retain explicit activation: ask “Use DelGators” to start the workflow. `--confirm-policy` accepts the documented model-family policy for child dispatch at setup.
 
 Setup configures OpenCode's delegation depth to at least `2` and installs its current Copilot model bindings. Start fresh Codex and OpenCode sessions after reinstalling. If the installer reports an edited-file conflict, review the named file before using the exact-path replacement option described above.
 

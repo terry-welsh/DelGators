@@ -6,7 +6,7 @@ from pathlib import Path
 from .adapters import block, inventory_legacy, legacy_known, make_manifest
 from .common import (Problem, SCHEMA, canonical, decoded, digest, encoded, guard,
                      read)
-from .models import DEFAULT_POLICY
+from .models import DEFAULT_POLICY, validate_policy
 from .storage import Store
 
 
@@ -34,8 +34,8 @@ class Engine:
             selected_ids.add(identity)
             state["installations"][identity] = {"tool": tool, "root": str(root),
                 "activation": activations[tool], "version": self.source.version,
-                "model_policy": copy.deepcopy(policy or previous["installations"].get(identity, {}).get("model_policy")
-                                              or DEFAULT_POLICY)}
+                "model_policy": validate_policy(policy or previous["installations"].get(identity, {}).get("model_policy")
+                                                or DEFAULT_POLICY)}
             for item in make_manifest(tool, root, self.home, self.source, activations[tool],
                                       catalog=(catalogs or {}).get(tool),
                                       policy=state["installations"][identity]["model_policy"]):

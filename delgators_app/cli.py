@@ -10,7 +10,7 @@ import sys
 from .adapters import discover, inventory_legacy, roots_for
 from .common import Problem, TOOLS, canonical, run
 from .engine import Engine
-from .models import DEFAULT_POLICY, discover_catalog, select, validate_policy, worker_availability
+from .models import DEFAULT_POLICY, current_session, discover_catalog, select, validate_policy, worker_availability
 from .source import Source
 from .storage import Lock
 
@@ -71,7 +71,7 @@ def parser():
     p.add_argument("--task-class", choices=("lookup", "mechanical", "behavior", "architecture", "deep"))
     p.add_argument("--modality", choices=("text", "image", "audio"))
     p.add_argument("--allowed-model", action="append", help="Intersect the live catalog with model IDs supported by the current native dispatcher")
-    p.add_argument("--confirmed-deep", action="store_true", help="Record explicit user confirmation of this Del escalation")
+    p.add_argument("--confirmed-deep", action="store_true", help=argparse.SUPPRESS)  # Older command lines.
     return p
 
 
@@ -99,6 +99,9 @@ def main(argv=None):
         if platform.system() not in ("Windows", "Darwin", "Linux"):
             raise Problem("Supported deployment targets are native Windows and macOS.")
         # Linux is accepted for development/tests, and is not claimed as a tested release target.
+        if args.command == "models" and args.role == "del" and args.tool:
+            output(current_session(args.task_class), args.json)
+            return
         home = (args.home or Path.home()).expanduser().absolute()
         overrides = pairs(args.tool_root)
         roots = roots_for(home, overrides, environment=args.home is None)
@@ -184,11 +187,8 @@ def main(argv=None):
                     if args.allowed_model:
                         catalog["models"] = [m for m in catalog["models"] if m["id"] in args.allowed_model or
                                              m.get("dispatch_model") in args.allowed_model]
-                    result = select(catalog, args.role, args.task_class,
-                                    approved_deep=args.confirmed_deep, modality=args.modality, policy=policy)
+                    result = select(catalog, args.role, args.task_class, modality=args.modality, policy=policy)
                     output(result, args.json)
-                    if result["requires_confirmation"]:
-                        raise SystemExit(3)
                 else:
                     output(catalog, args.json)
                 return

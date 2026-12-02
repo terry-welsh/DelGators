@@ -23,46 +23,50 @@ class ModelTests(unittest.TestCase):
             select(catalog, "worker", "behavior")
         with self.assertRaises(Problem):
             select(self.catalog(["gpt-6-sol"]), "worker", "mechanical")
-        self.assertEqual(select(catalog, "del")["model"], "gpt-6.1-sol")
+        self.assertEqual(select(catalog, "gator")["model"], "gpt-6.1-sol")
 
     def test_default_claude_picker_slot_uses_reported_family(self):
         catalog = normalize_catalog("claude", [{"value": "default", "description": "Sonnet 4.6 · Everyday coding"},
                                                 {"value": "haiku"}, {"value": "opus"}])
-        self.assertEqual(select(catalog, "del")["model"], "default")
+        self.assertEqual(select(catalog, "gator")["model"], "default")
         self.assertEqual(select(catalog, "gator")["dispatch_model"], "sonnet")
         unknown = normalize_catalog("claude", [{"value": "default", "description": "An unknown runtime default"}])
         with self.assertRaises(Problem):
-            select(unknown, "del")
+            select(unknown, "gator")
 
-    def test_deep_model_requires_confirmation_and_is_del_only(self):
+    def test_del_uses_the_current_session_for_any_family(self):
+        for model in ("gpt-6-astra", "gpt-6-sol", "gpt-6-luna", "new-family-preview"):
+            with self.subTest(model=model):
+                result = select(self.catalog([model]), "del", "deep")
+                self.assertEqual(result["status"], "use_current_session")
+                self.assertIsNone(result["model"])
+                self.assertFalse(result["requires_confirmation"])
+
+    def test_children_cannot_dispatch_deep_models(self):
         catalog = self.catalog(["gpt-6-sol", "gpt-6-astra"])
-        result = select(catalog, "del", "deep")
-        self.assertTrue(result["requires_confirmation"])
-        self.assertEqual(result["status"], "confirmation_required")
-        self.assertFalse(select(catalog, "del", "deep", approved_deep=True)["requires_confirmation"])
         for role in ("worker", "gator"):
             with self.assertRaises(Problem):
-                select(catalog, role, "deep", approved_deep=True)
+                select(catalog, role, "deep")
         with self.assertRaises(Problem):
             select(self.catalog(["gpt-6-astra"]), "worker")
 
     def test_unknown_and_preview_models_do_not_get_guessed(self):
         catalog = self.catalog(["gpt-7-sol-preview", "totally-new-9", "gpt-6-sol"])
-        self.assertEqual(select(catalog, "del")["model"], "gpt-6-sol")
+        self.assertEqual(select(catalog, "gator")["model"], "gpt-6-sol")
         with self.assertRaises(Problem):
-            select(self.catalog(["totally-new-9"]), "del")
+            select(self.catalog(["totally-new-9"]), "gator")
 
     def test_copilot_never_uses_another_provider(self):
         catalog = normalize_catalog("copilot", ["openai/gpt-7-sol", "github-copilot/gpt-6-sol"])
-        self.assertEqual(select(catalog, "del")["model"], "github-copilot/gpt-6-sol")
+        self.assertEqual(select(catalog, "gator")["model"], "github-copilot/gpt-6-sol")
         with self.assertRaises(Problem):
             normalize_catalog("copilot", ["openai/gpt-7-sol"])
 
     def test_missing_capability_metadata_is_not_assumed(self):
         catalog = self.catalog([{"id": "gpt-6-sol", "inputModalities": ["text", "image"]}, "gpt-6.1-sol"])
-        self.assertEqual(select(catalog, "del", modality="image")["model"], "gpt-6-sol")
+        self.assertEqual(select(catalog, "gator", modality="image")["model"], "gpt-6-sol")
         with self.assertRaises(Problem):
-            select(catalog, "del", modality="audio")
+            select(catalog, "gator", modality="audio")
 
     def test_failed_discovery_does_not_use_cache(self):
         with patch("delgators_app.models.run", side_effect=Problem("Permission denied", 3)):
@@ -116,7 +120,7 @@ for line in sys.stdin:
                 '[{"provider":"github-copilot"}]',
                 'github-copilot/gpt-6.1-sol\nopenai/gpt-7-sol']):
             catalog = discover_catalog("copilot", detection, cwd=Path.cwd())
-            self.assertEqual(select(catalog, "del")["model"], "github-copilot/gpt-6.1-sol")
+            self.assertEqual(select(catalog, "gator")["model"], "github-copilot/gpt-6.1-sol")
 
     def test_profile_root_is_passed_to_native_discovery_without_global_changes(self):
         before = os.environ.get("CODEX_HOME")

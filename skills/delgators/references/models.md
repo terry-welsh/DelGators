@@ -4,34 +4,20 @@ The installer owns files; the active native harness owns the conversation and
 model execution. The manager returns catalog evidence and recommendations. It
 does not switch the conversation or submit inference requests.
 
-The installed policy authorizes routine light/general model selection without
-per-task or per-dispatch confirmation. This applies across Codex, Claude Code,
-Cursor, and OpenCode, including newer stable versions of approved families on
-the same provider/account. It is not approval for deep escalation, unknown
-families, provider changes, or unrelated actions. Honor native tool restrictions.
+## Del uses the current session
 
-## Before a new request
-
-1. Read the installed instruction block or delegated role for `Runtime` and
-   `Harness`. Use the Python 3.11+ interpreter available on this machine. On Mac
-   that is normally `python3`; on Windows it can be `python` or `py -3`.
-2. Check the main conversation's current model from native session metadata or
-   the native model picker. Do not infer it from the installer's recommendation.
-3. Run the installed manager in the current project's directory:
-
-   ```text
-   python "<Runtime>" models --tool <Harness> --project "<project directory>" --role del --json
-   ```
-
-   Replace the placeholders with the recorded values; do not paste the angle
-   brackets literally. The harness names are `codex`, `cursor`, `claude`, and
-   `copilot` (OpenCode with GitHub Copilot).
-4. Recommend the reported general model for Del. Keep the current model if it
-   already satisfies that confirmed class. If it does not, request a switch in
-   the native picker and wait for confirmation. A recommendation is not proof
-   that the active model changed.
+Start work with the model the user selected in the native harness. This applies to
+every model, including Astra, Opus, and families the manager does not recognize.
+Invocation needs no catalog lookup, model switch, or model confirmation. If the
+harness hides the model ID, continue and report it as `unverified`.
+The user can change the session model in the harness at any time.
 
 ## Before dispatch
+
+Use the runtime and harness name in the installed instructions. The commands
+below require Python 3.11 or later. The installed policy authorizes light and
+general child models on the same provider and account. Use it for each child
+even when Del runs on a deep model.
 
 Classify the task using its actual brief, evidence, and failure consequences.
 Ask: what is the minimum capability that can accomplish this with quality and
@@ -118,28 +104,6 @@ Gator's work. Each Gator can similarly launch multiple worker sessions from the
 configured worker profiles. Depth `2` permits both levels; it does not prescribe
 their width. Del must still check the native capacity and reserve room for workers.
 
-## Del escalation gate
-
-Start with Sol-class capability. Exhaust reasonable scope clarification,
-decomposition, and supported reasoning effort before recommending Astra-class
-capability. Explain the concrete remaining risk and the proposed model. State
-that the task cannot proceed until the user confirms the escalation.
-
-The manager exits with status 3 and `confirmation_required` for an unconfirmed
-deep recommendation. After explicit user confirmation for this task only, use:
-
-```text
-python "<Runtime>" models --tool <Harness> --project "<project directory>" --role del --task-class deep --confirmed-deep --json
-```
-
-Then request/verify the native picker change. The flag records the agent's
-assertion that confirmation was given; it is not a technical permission boundary
-and must never be supplied speculatively. If confirmation is absent or denied,
-pause the task. Gator/workers remain in non-deep classes even after Del escalates.
-
-If the conversation already runs on a deep-class model, confirm its use for the
-current task or request a switch to general capability before proceeding.
-
 ## Discovery and provider limits
 
 Catalogs are queried on demand. Do not use stale cached IDs, website catalogs,
@@ -150,7 +114,7 @@ a dispatch fails. Do not change provider, account, or billing route to bypass it
 If native discovery fails, show its specific diagnostic. Ask the user to check
 the native picker/login and provide the available-model list. A user-provided
 catalog can be passed with `--catalog-file`; see the installer README for its
-format. Unknown families need user-confirmed classification. New stable versions
+format. An unknown family needs classification before child dispatch. New stable versions
 of known families are resolved automatically without a reinstall.
 
 Native account catalogs and capabilities differ by harness and installed version.

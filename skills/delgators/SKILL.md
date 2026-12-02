@@ -9,9 +9,9 @@ description: Coordinate scoped project work from a request, ticket, or PRD throu
 
 Honor the active harness's installation rules: in explicit mode, matching a task description does not activate this workflow. The user must request DelGators. A delegated DelGators brief is already activated.
 
-Read [live model selection](references/models.md) before starting a request or dispatching a role. The installed harness instructions provide the recovery manager path and harness name. Discover the current catalog; do not select model versions from memory. Del starts with the available Sol-class equivalent. Astra-class equivalents are reserved for Del and require explicit confirmation for the current task. If Del needs that escalation, pause the task until the user confirms and the harness's model selection is verified.
+Use the current session model for Del. The user's selection applies when they invoke DelGators, including on Astra. Begin the task even if the harness does not report the model ID. Use `unverified` for missing model evidence in the final report.
 
-The installed policy gives standing authorization for routine light/general model choices, including newer stable versions in approved families on the same provider/account. Do not ask the user to approve each such choice. Use native dispatch controls or configured agent models as described in the reference; this authorization does not override a harness restriction. Keep the deep-model gate and unrelated action permissions.
+Read [live model selection](references/models.md) before dispatching a child. Use the current catalog and the installed light/general policy on the same provider and account. Routine child model choices need no further confirmation. Use native dispatch controls or the configured OpenCode roles as the reference specifies.
 
 ## Route every turn through the project inbox
 

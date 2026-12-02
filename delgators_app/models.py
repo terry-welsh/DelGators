@@ -19,8 +19,8 @@ FAMILY_TIERS = {
     "sol": "general", "sonnet": "general", "composer": "general", "terra": "general", "pro": "general",
     "astra": "deep", "opus": "deep", "fable": "deep",
 }
-DEFAULT_POLICY = {"strategy": "least_capable_sufficient", "del_default": "general",
-                  "deep_roles": ["del"], "deep_requires_confirmation": True,
+DEFAULT_POLICY = {"strategy": "least_capable_sufficient", "del_default": "current_session",
+                  "deep_roles": ["del"],
                   "family_tiers": FAMILY_TIERS}
 
 
@@ -32,10 +32,14 @@ def validate_policy(policy):
     if not isinstance(rules, dict) or not rules or any(
             not isinstance(k, str) or not k or v not in ("light", "general", "deep") for k, v in rules.items()):
         raise Problem("Family classifications must map names to light, general, or deep.", 3)
-    if merged.get("deep_roles") != ["del"] or merged.get("deep_requires_confirmation") is not True:
-        raise Problem("Deep models must be reserved for Del and require confirmation.", 3)
-    if merged.get("del_default") != "general" or merged.get("strategy") != "least_capable_sufficient":
-        raise Problem("Del starts in the general class; selection uses the minimum sufficient class.", 3)
+    if merged.get("deep_roles") != ["del"]:
+        raise Problem("Deep models cannot be assigned to child agents.", 3)
+    # Accept the previous receipt and policy-file format on update.
+    merged.pop("deep_requires_confirmation", None)
+    if merged["del_default"] == "general":
+        merged["del_default"] = "current_session"
+    if merged["del_default"] != "current_session" or merged["strategy"] != "least_capable_sufficient":
+        raise Problem("Del uses the current session. Child selection uses the minimum sufficient class.", 3)
     for family in ("astra", "opus", "fable"):
         if rules.get(family, "deep") != "deep":
             raise Problem(f"Cannot reclassify the deep family {family} for worker use.", 3)
@@ -292,20 +296,28 @@ def latest(models):
     return list(grouped.values())
 
 
-def select(catalog, role, task_class=None, *, approved_deep=False, modality=None, policy=None):
+def current_session(task_class=None):
+    return {"status": "use_current_session", "role": "del", "task_class": task_class,
+            "model": None, "dispatch_model": None, "tier": None, "alternatives": [],
+            "supported_reasoning_efforts": [], "requires_confirmation": False,
+            "reason": "Del uses the model already selected in the current session.",
+            "source": "session_policy", "execution_verified": False}
+
+
+def select(catalog, role, task_class=None, *, modality=None, policy=None):
+    if role == "del":
+        return current_session(task_class)
     policy = policy or DEFAULT_POLICY
     models = [m for m in catalog["models"] if not m["preview"]]
     if modality:
         # Unknown capability data is not proof that a model supports an input.
         models = [m for m in models if m["modalities"] and modality in m["modalities"]]
-    if role != "del" and task_class == "deep":
+    if task_class == "deep":
         raise Problem("Deep reasoning is reserved for Del. Return this decision to Del; do not dispatch a deep worker.", 3)
     task_class = task_class or ("mechanical" if role == "worker" else "behavior")
     if role == "worker" and task_class not in ("lookup", "mechanical"):
         raise Problem("Gator must resolve the decisions or split this brief before worker dispatch.", 3)
     required = "light" if role == "worker" else "general"
-    if task_class == "deep":
-        required = "deep"
     candidates = latest([m for m in models if m["tier"] == required])
     if not candidates and role == "worker":
         raise Problem("No dispatchable light worker. Gator must own or defer the task.", 3,
@@ -315,19 +327,16 @@ def select(catalog, role, task_class=None, *, approved_deep=False, modality=None
                       {"unknown_families": [m["id"] for m in models if m["tier"] is None]})
     preferences = policy.get("preferred_families", {}).get(required, [])
     default_order = {"light": ["luna", "haiku", "flash", "mini", "nano"],
-                     "general": ["sol", "sonnet", "composer", "terra", "pro"],
-                     "deep": ["astra", "opus", "fable"]}
+                     "general": ["sol", "sonnet", "composer", "terra", "pro"]}
     order = preferences or default_order[required]
     candidates.sort(key=lambda m: (order.index(m["family"]) if m["family"] in order else len(order), m["id"]))
-    needs_approval = required == "deep" and not approved_deep
-    return {"status": "confirmation_required" if needs_approval else "recommended",
+    return {"status": "recommended",
             "role": role, "task_class": task_class, "model": candidates[0]["id"],
             "dispatch_model": candidates[0].get("dispatch_model", candidates[0]["id"]),
             "tier": candidates[0]["tier"], "alternatives": [m["id"] for m in candidates[1:]],
             "supported_reasoning_efforts": candidates[0]["reasoning_efforts"],
-            "requires_confirmation": needs_approval,
-            "reason": ("Del must explain why the general class is insufficient and wait for explicit user confirmation."
-                       if needs_approval else "Lowest approved capability class for the task's supplied risk classification."),
+            "requires_confirmation": False,
+            "reason": "Lowest approved capability class for the task's supplied risk classification.",
             "source": catalog["source"], "freshness": catalog["freshness"],
             "execution_verified": False}
 

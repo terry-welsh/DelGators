@@ -62,6 +62,27 @@ class LifecycleTests(unittest.TestCase):
                         "Installation must deploy the DelGators skill")
         self.assertTrue(instructions.read_bytes().startswith(b"My existing instructions.\r\n"))
 
+    def test_del_keeps_session_model_without_catalog_access(self):
+        result = self.cli("models", "--tool", "codex", "--role", "del", "--task-class", "deep",
+                          "--catalog-file", str(self.home / "missing.json"))
+        self.assertEqual(result["status"], "use_current_session")
+        self.assertFalse(result["requires_confirmation"])
+        self.assertIsNone(result["dispatch_model"])
+
+    def test_update_reads_previous_del_policy_and_keeps_family_preferences(self):
+        self.install()
+        path = self.home / ".delgators/receipt.json"
+        receipt = json.loads(path.read_bytes())
+        policy = next(iter(receipt["installations"].values()))["model_policy"]
+        policy.update(del_default="general", deep_requires_confirmation=True,
+                      preferred_families={"general": ["terra", "sol"]})
+        path.write_text(json.dumps(receipt))
+        self.cli("update", "--targets", "codex", "--catalog-file", str(self.catalog))
+        updated = next(iter(json.loads(path.read_bytes())["installations"].values()))["model_policy"]
+        self.assertEqual(updated["del_default"], "current_session")
+        self.assertEqual(updated["preferred_families"], policy["preferred_families"])
+        self.assertNotIn("deep_requires_confirmation", updated)
+
     def test_fresh_install_uses_delgators_names_across_all_harnesses(self):
         self.cli("install", "--targets", "codex,claude,cursor,copilot",
                  "--activation", "codex=explicit", "--activation", "claude=explicit",
