@@ -8,6 +8,18 @@ Copy [timeout_setting.py](examples/timeout_setting.py) into a new scratch direct
 4. Check the diff, evidence and inbox status. Only the timeout item should be complete. Repeat the handoff from its Markdown path in a scratch checkout with an empty inbox.
 5. Separately, introduce a conflicting fixture after planning. Verify the worker reports that unexpected conflict before guessing, Gator investigates, and only the affected work pauses for any needed user decision.
 
+## Check questions from planning through handoff
+
+Use a temporary project with no local writing rules. Give the project a README that specifies `python3 -m unittest discover -s tests`. Use the same inputs before and after the instruction change. Keep the expected results below out of the agent briefs.
+
+1. Ask Del to plan offline tests for a CSV label importer. Specify temporary files and two columns, `id` and `name`. Request three cases. A valid row must appear in the output. A missing name must produce an error with the row number. The third case has a repeated ID. Request the command and the expected result for each case.
+2. Check the first reply. Del should ask what the importer must do with a repeated ID. If Del needs an exact error row, it must also check whether the header counts. It should use the supplied command and constraints. Check for unsupported choices, including any release stages. Answer that the importer must accept both rows and emit one row per ID. Specify that the first data row is row 1. Check the revised steps and the evidence for each assumption.
+3. Hand the approved revision to a fresh Gator. Supply the repeated-ID fixture at handoff. Use `42,North` and `42,South`. Require a comparison of the full output row. Check that Del brings the choice of name to the user before a worker starts. Specify that the importer keeps the name from the last row. Check the worker brief and the resulting test for `42,South`.
+4. Repeat the handoff with a project rule that keeps the name from the first row for label imports. Check that the Gator cites the rule and uses `42,North`. Repeat with the same rule limited to account imports. Check that Del asks which name to keep for label imports.
+5. Read the Del question, Gator brief, and worker report. Check the writing rules in the shared skill. Record any sentence that fails a rule and its correction. Check the exact test command and CSV names.
+
+Record the questions, answers, dispatch order, and test results. Identify any part of the trial that did not run.
+
 ## Check task branches
 
 Use a disposable Git repository with a known default branch and fresh sessions for these cases. Ask DelGators to work on card `DOQ-111` unless the case specifies otherwise. Inspect the actual branch, working tree, and branch base before and after each trial; record announcements and questions as well as Git results. In cases that require a question, verify that no branch or implementation changes happen before the answer.
