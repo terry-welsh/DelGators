@@ -8,6 +8,7 @@ import platform
 import sys
 
 from .adapters import discover, inventory_legacy, roots_for
+from .codex_sessions import session_models
 from .common import Problem, TOOLS, canonical, run
 from .engine import Engine
 from .models import DEFAULT_POLICY, current_session, discover_catalog, select, validate_policy, worker_availability
@@ -45,7 +46,8 @@ def output(value, machine):
 def parser():
     p = argparse.ArgumentParser(description="Manage DelGators. For project work, use delgators inbox --help (Python 3.11+).")
     p.add_argument("command", nargs="?", default="inspect", choices=(
-        "inspect", "install", "update", "uninstall", "status", "doctor", "history", "rollback", "models"))
+        "inspect", "install", "update", "uninstall", "status", "doctor", "history", "rollback", "models",
+        "session-models"))
     p.add_argument("transaction", nargs="?", help="Committed transaction ID for rollback")
     p.add_argument("--home", type=Path, help="Explicit filesystem home; ignores tool-directory environment overrides")
     p.add_argument("--tool-root", action="append", metavar="TOOL=PATH", help="Override a confirmed configuration directory")
@@ -54,7 +56,7 @@ def parser():
     p.add_argument("--json", action="store_true", help="Structured output; never prompt")
     p.add_argument("--dry-run", action="store_true", help="Preview without creating files or locks")
     p.add_argument("--non-interactive", action="store_true", help="Require all choices as arguments")
-    p.add_argument("--confirm-policy", action="store_true", help="Confirm the generic model-family suggestions")
+    p.add_argument("--confirm-policy", action="store_true", help="Accept the child model-family policy")
     p.add_argument("--policy-file", type=Path, help="JSON family preferences/classifications, without pinned model versions")
     p.add_argument("--catalog-file", type=Path, help="Current native-picker catalog supplied by the user")
     p.add_argument("--replace", action="append", default=[], type=Path, help="After review, snapshot and replace/remove this exact conflicting resource")
@@ -72,6 +74,8 @@ def parser():
     p.add_argument("--modality", choices=("text", "image", "audio"))
     p.add_argument("--allowed-model", action="append", help="Intersect the live catalog with model IDs supported by the current native dispatcher")
     p.add_argument("--confirmed-deep", action="store_true", help=argparse.SUPPRESS)  # Older command lines.
+    p.add_argument("--thread-id", help="With session-models, use this Codex thread ID (default: CODEX_THREAD_ID)")
+    p.add_argument("--turn-id", action="append", help="With session-models, include this turn ID or 'latest'; repeat to select multiple turns (default: latest)")
     return p
 
 
@@ -105,6 +109,10 @@ def main(argv=None):
         home = (args.home or Path.home()).expanduser().absolute()
         overrides = pairs(args.tool_root)
         roots = roots_for(home, overrides, environment=args.home is None)
+        if args.command == "session-models":
+            output(session_models(roots["codex"], args.thread_id or os.environ.get("CODEX_THREAD_ID"),
+                                  args.turn_id), args.json)
+            return
         source = Source()
         engine = Engine(home, source)
         store = engine.store
@@ -240,6 +248,8 @@ def main(argv=None):
                 policy = validate_policy(json.loads(args.policy_file.read_text(encoding="utf-8-sig")))
             suggestions, catalogs = {}, {}
             for tool in targets:
+                if tool != "copilot" and args.catalog_file is None:
+                    continue
                 identity = tool + ":" + canonical(roots[tool])
                 chosen_policy = policy or state["installations"].get(identity, {}).get("model_policy") or DEFAULT_POLICY
                 catalog = discover_catalog(tool, detection[tool], cwd=args.project,
@@ -251,8 +261,8 @@ def main(argv=None):
                                      "worker_lookup": worker_availability(catalog, chosen_policy)}
             if not args.confirm_policy and args.command != "update":
                 if no_prompt:
-                    raise Problem("Review model-family suggestions and pass --confirm-policy to accept the generic policy.",
-                                  3, {"suggestions": suggestions})
+                    raise Problem("Review the child model-family policy and pass --confirm-policy to accept it.",
+                                  3, {"suggestions": suggestions, "policy": policy or DEFAULT_POLICY})
                 output({"model_suggestions": suggestions, "policy": policy or DEFAULT_POLICY}, False)
                 if ask("Accept these generic family groupings, resolving current versions during work? yes/no", "yes") != "yes":
                     raise Problem("Model policy needs review. No tool configuration changed.", 3)

@@ -86,11 +86,11 @@ python delgators.py models --tool codex --role del --json
 python delgators.py models --tool codex --role worker --task-class lookup --json
 ~~~
 
-Use `python3` where appropriate. Discovery uses Codex's stdio `model/list`, Claude's session initialization, Cursor's model-list command, and OpenCode's connected-provider/model listings. No inference prompt is submitted. Native tools may refresh their own metadata caches.
+Use `python3` where appropriate. Discovery uses Codex's stdio `model/list`, Claude's session initialization, Cursor's model-list command, and OpenCode's connected-provider/model listings. The skill reuses discovery results within a group of equivalent dispatches. Check models explicitly with `models`. For Codex, Claude Code, and Cursor, install and update read a model catalog only if you supply `--catalog-file`. OpenCode install and update need a catalog to bind the agent profiles.
 
 The helper **recommends**; the native harness executes. The installed skill applies native dispatch controls and verifies the effective model when reported. Use the native picker to change your session model. Editing a role file does not prove a running conversation changed models.
 
-OpenCode restricts per-call model overrides. Its installer therefore generates model settings for `delgators-gator`, `delgators-worker`, and `delgators-worker-light` from the current Copilot catalog. Dispatch selects the configured agent and omits the model override. Source templates remain unpinned. Routine refresh uses `update --targets copilot`, then `opencode reload`; the skill checks effective agent configuration for project overrides before dispatch. Native restrictions still apply; no global auto-accept setting is enabled.
+OpenCode install and update bind `delgators-gator` and `delgators-worker` to models from the current Copilot catalog. Dispatch selects the configured agent and omits the per-call model override. Run `update --targets copilot` and then `opencode reload` to refresh the bindings. The updater removes the managed `delgators-worker-light` alias. Use `delgators-worker` in dispatches and local instructions.
 
 Every task ends with an agent-use summary: unique child sessions, Gator/worker/other counts, requested and effective models, and any follow-ups or failed launches. Resuming a child does not create another count. Missing execution evidence is labeled unverified. The main Del session is reported separately. This report is part of the skill workflow, not a billing meter.
 
@@ -212,4 +212,4 @@ python -m unittest discover -s tests -v
 python -m compileall -q delgators_app tests
 ~~~
 
-This repository does not run automated GitHub Actions builds or checks. Run the commands above locally when you want to validate changes. Tests use fake CLIs and temporary homes, never live configuration. Use [the manual trial](trial.md) for end-to-end handoff, escalation, and test-first acceptance. Live inference consumes normal account usage.
+Run the commands above locally to validate changes. The Python tests use fake CLIs and temporary homes.

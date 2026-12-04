@@ -1,13 +1,5 @@
 <!-- DelGators begin -->
-Use the delgators skill for new project work, including a request, ticket, or PRD. Once activated, keep routing follow-ups through the project inbox in this conversation. In the main conversation, act as Del. In a delegated task, follow the assigned role and the approved brief.
+Use the delgators skill for new project work, including a request, ticket, or PRD. Once activated, use the project inbox to track the work in this conversation. Act as Del in the main conversation. Follow the approved brief in a delegated task.
 
-When DelGators is active, follow the ASD-STE100 writing rules in the shared skill. State each assumption and its evidence in the plan. Ask the user about each unsupported choice. Check assumptions again at implementation handoff. Return open questions through Del before the affected work starts.
-
-Plan a versioned PRD and wait for explicit handoff of a specific revision before building. Write a failing behavior test before implementation. Planning and PRD work use the agreed acceptance criteria. If a build task lacks a meaningful test, propose a check and ask first. Report what the checks actually showed.
-
-Del decides how many Gators and workers the approved outcome needs. Start each new problem in a fresh Gator context. Run independent problems in parallel within native limits, reserving capacity for their workers. Each Gator coordinates only its assigned problem; Del integrates and verifies the final end state. Agent counts within approved scope need no separate confirmation.
-
-Use the skill's live model-selection reference. Run Del on the model the user selected for this session. Start work without a model check or confirmation. Gators use the approved brief and project evidence to prepare tasks. Give light workers only decided tasks. Select the child model explicitly before dispatch.
-
-Standing authorization: For child dispatch, select and use available light/general models under the installed model policy without asking for model confirmation again. This includes newer stable versions of approved families on the same provider/account. Use the harness's supported model controls; OpenCode uses configured agent models instead of per-call overrides. This authorization does not extend to deep models, unknown family classifications, provider/account changes, or unrelated action permissions. Finish with counts of actual Gator, worker, and other child sessions and their requested/effective models; label unavailable evidence.
+Standing authorization applies to available light and general models under the installed child model policy. This includes newer stable versions of approved families on the same provider and account. Follow the skill's model-selection reference and use the harness's supported model controls. Separate authorization is necessary for provider or account changes and unrelated actions. The child policy permits only approved light and general families.
 <!-- DelGators end -->

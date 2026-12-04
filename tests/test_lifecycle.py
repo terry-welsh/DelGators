@@ -6,11 +6,13 @@ import sys
 import tempfile
 import unittest
 import shutil
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from delgators_app.adapters import roots_for
+from delgators_app.adapters import make_manifest, roots_for
 from delgators_app.common import Problem, canonical, read
 from delgators_app.engine import Engine
+from delgators_app.models import normalize_catalog
 from delgators_app.source import Source
 from delgators_app.storage import Lock
 
@@ -69,6 +71,94 @@ class LifecycleTests(unittest.TestCase):
         self.assertFalse(result["requires_confirmation"])
         self.assertIsNone(result["dispatch_model"])
 
+    def test_file_only_install_and_update_work_when_catalogs_are_unavailable(self):
+        # The fixture CLIs report versions and plugin capabilities but serve no catalogs.
+        targets = "codex,cursor,claude"
+        activations = [argument for tool in targets.split(",") for argument in ("--activation", tool + "=explicit")]
+        install = self.cli("install", "--targets", targets, "--confirm-policy", *activations)
+        self.assertEqual(install["model_suggestions"], {})
+        skill = self.home / ".agents/skills/delgators/SKILL.md"
+        skill.unlink()
+        self.assertEqual(self.cli("update", "--targets", targets)["status"], "installed")
+        self.assertTrue(skill.is_file())
+
+        result = self.cli("update", "--targets", targets, "--catalog-file", str(self.catalog))
+        self.assertEqual(set(result["model_suggestions"]), set(targets.split(",")))
+
+    def test_copilot_install_requires_catalog(self):
+        result = self.cli("install", "--targets", "copilot", "--activation", "copilot=explicit",
+                          "--confirm-policy", code=3)
+        self.assertIn("connected providers", result["message"])
+        self.assertFalse((self.home / ".config/opencode/agents").exists())
+
+    def test_installed_manager_verifies_codex_models_for_selected_turns(self):
+        self.install()
+        manager = self.home / ".delgators/manager.pyz"
+        history = self.home / ".codex/sessions/2026/12/04"
+        history.mkdir(parents=True)
+
+        def record(minute, kind, **payload):
+            return {"timestamp": f"2026-12-04T16:{minute:02}:00.000Z", "type": kind, "payload": payload}
+
+        def rollout(identifier, created, *records, parent=None, role=None, name=None):
+            source = {"subagent": {"thread_spawn": {"parent_thread_id": parent}}} if parent else "cli"
+            entry = record(created, "session_meta", id=identifier, source=source, agent_role=role, agent_path=name)
+            path = history / f"rollout-2026-12-04T16-{created:02}-00-{identifier}.jsonl"
+            path.write_text("\n".join(json.dumps(row) for row in (entry, *records)) + "\n", encoding="utf-8")
+            return path
+
+        root, gator, worker, missing, unrelated = [f"00000000-0000-0000-0000-{number:012}" for number in range(5)]
+        rollout(root, 0,
+                record(1, "turn_context", turn_id="earlier", model="earlier-model"),
+                record(2, "event_msg", type="task_complete", turn_id="earlier"),
+                record(3, "event_msg", type="task_started", turn_id="build"),
+                record(3, "turn_context", turn_id="build", model="del-model", effort="high"),
+                record(6, "function_call", arguments="private transcript content"))
+        rollout(gator, 1,
+                record(1, "turn_context", turn_id="first", model="previous-gator-model"),
+                record(4, "turn_context", turn_id="resumed", model="gator-model", effort="medium"),
+                record(4, "turn_context", turn_id="resumed", model="gator-model", effort="medium"),
+                parent=root, role="delgators-gator", name="/root/gator")
+        worker_rollout = rollout(worker, 5,
+                                 record(4, "turn_context", turn_id="copied", model="gator-model"),
+                                 record(5, "turn_context", turn_id="work", model="worker-model", effort="low"),
+                                 parent=gator, role="delgators-worker", name="/root/gator/worker")
+        archive = self.home / ".codex/archived_sessions"
+        archive.mkdir()
+        worker_rollout.rename(archive / worker_rollout.name)
+        incomplete = rollout(missing, 5, parent=gator, role="delgators-worker", name="/root/gator/missing")
+        with incomplete.open("a", encoding="utf-8") as output:
+            output.write('{"type":"turn_context"')
+        rollout(unrelated, 4, record(4, "turn_context", turn_id="other", model="unrelated-model"))
+
+        result = self.cli("session-models", entry=manager, env={"CODEX_THREAD_ID": root})
+        self.assertEqual(result["turn_ids"], ["build"])
+        sessions = {session["thread_id"]: session for session in result["sessions"]}
+        self.assertEqual(set(sessions), {root, gator, worker, missing})
+        self.assertEqual(sessions[gator]["parent_thread_id"], root)
+        self.assertEqual(sessions[worker]["parent_thread_id"], gator)
+        self.assertEqual(sessions[worker]["task_name"], "/root/gator/worker")
+        self.assertEqual(sessions[missing]["model_evidence"], "unverified")
+        for identifier, name in ((root, "del-model"), (gator, "gator-model"), (worker, "worker-model")):
+            self.assertEqual([row["model"] for row in sessions[identifier]["turns"]], [name])
+            self.assertEqual(sessions[identifier]["model_evidence"], "verified")
+        self.assertNotIn("private transcript content", json.dumps(result))
+
+        result = self.cli("session-models", "--thread-id", root, "--turn-id", "earlier", entry=manager)
+        sessions = {session["thread_id"]: session for session in result["sessions"]}
+        self.assertEqual(set(sessions), {root, gator})
+        self.assertEqual(sessions[gator]["turns"][0]["model"], "previous-gator-model")
+        result = self.cli("session-models", "--thread-id", root, "--turn-id", "earlier",
+                          "--turn-id", "latest", entry=manager)
+        self.assertEqual(result["turn_ids"], ["earlier", "build"])
+        gator_sessions = [session for session in result["sessions"] if session["thread_id"] == gator]
+        self.assertEqual(len(gator_sessions), 1)
+        self.assertEqual([row["model"] for row in gator_sessions[0]["turns"]],
+                         ["previous-gator-model", "gator-model"])
+        result = self.cli("session-models", "--thread-id", root, "--turn-id", "unknown", entry=manager)
+        self.assertEqual(result["status"], "unavailable")
+        self.assertEqual(result["sessions"], [])
+
     def test_update_reads_previous_del_policy_and_keeps_family_preferences(self):
         self.install()
         path = self.home / ".delgators/receipt.json"
@@ -98,7 +188,6 @@ class LifecycleTests(unittest.TestCase):
             ".config/opencode/skills/delgators/SKILL.md",
             ".config/opencode/agents/delgators-gator.md",
             ".config/opencode/agents/delgators-worker.md",
-            ".config/opencode/agents/delgators-worker-light.md",
         ]
         for relative in expected:
             self.assertTrue((self.home / relative).is_file(), relative)
@@ -122,7 +211,7 @@ class LifecycleTests(unittest.TestCase):
 
         self.assertEqual(model("delgators-gator"), "github-copilot/gpt-6.1-sol")
         self.assertEqual(model("delgators-worker"), "github-copilot/gpt-6.1-luna")
-        self.assertEqual(model("delgators-worker-light"), "github-copilot/gpt-6.1-luna")
+        self.assertFalse((agents / "delgators-worker-light.md").exists())
         self.assertEqual(self.cli("update", "--targets", "copilot", "--catalog-file",
                                   str(self.catalog))["status"], "unchanged")
         catalog = json.loads(self.catalog.read_text())
@@ -131,10 +220,38 @@ class LifecycleTests(unittest.TestCase):
         self.cli("update", "--targets", "copilot", "--catalog-file", str(self.catalog),
                  entry=self.home / ".delgators/manager.pyz")
         self.assertEqual(model("delgators-gator"), "github-copilot/gpt-7-sol")
-        for name in ("delgators-worker", "delgators-worker-light"):
-            self.assertFalse((agents / (name + ".md")).exists())
+        self.assertFalse((agents / "delgators-worker.md").exists())
         self.cli("uninstall", "--targets", "copilot")
-        self.assertFalse((agents / "delgators-worker-light.md").exists())
+        self.assertFalse((agents / "delgators-gator.md").exists())
+
+    def test_copilot_update_retires_managed_worker_alias_and_protects_edits(self):
+        roots = roots_for(self.home, environment=False)
+        alias = roots["copilot"] / "agents/delgators-worker-light.md"
+        worker = alias.with_name("delgators-worker.md")
+
+        def legacy_manifest(*args, **kwargs):
+            resources = make_manifest(*args, **kwargs)
+            if all(entry["path"] != str(alias) for entry in resources):
+                profile = next(entry for entry in resources if entry["path"] == str(worker))
+                resources.append({**profile, "path": str(alias)})
+            return resources
+
+        catalog = normalize_catalog("copilot", ["github-copilot/gpt-6.1-sol", "github-copilot/gpt-6.1-luna"])
+        with patch("delgators_app.engine.make_manifest", side_effect=legacy_manifest):
+            Engine(self.home, Source()).install(["copilot"], roots, {"copilot": "explicit"},
+                                                catalogs={"copilot": catalog})
+
+        original = alias.read_bytes()
+        alias.write_bytes(original + b"\nUser edit\n")
+        args = ("update", "--targets", "copilot", "--catalog-file", str(self.catalog))
+        report = self.cli(*args, code=2)
+        self.assertIn(str(alias), [conflict["path"] for conflict in report["conflicts"]])
+        self.assertEqual(alias.read_bytes(), original + b"\nUser edit\n")
+        alias.write_bytes(original)
+        report = self.cli(*args)
+        self.assertIn({"path": str(alias), "action": "remove"}, report["changes"])
+        self.assertFalse(alias.exists())
+        self.assertEqual(worker.read_bytes(), original)
 
     def test_copilot_deep_only_catalog_does_not_install_agents(self):
         catalog = json.loads(self.catalog.read_text())
@@ -394,7 +511,6 @@ class TransactionTests(unittest.TestCase):
         return self.engine.install(["codex"], self.roots, {"codex": "explicit"}, **kwargs)
 
     def test_copilot_failed_setup_restores_original_settings(self):
-        from delgators_app.models import normalize_catalog
         config = self.roots["copilot"] / "opencode.jsonc"
         config.parent.mkdir(parents=True)
         before = b'{/*Keep*/"experimental":{"subagent_depth":1}}'

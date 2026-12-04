@@ -149,7 +149,7 @@ class Engine:
         installed = decoded(resource["installed"])
         if resource["kind"] == "file":
             if current is not None and current != installed and canonical(path) not in replacements:
-                raise Problem("Owned file was edited; uninstall is paused for review.", 2)
+                raise Problem("Owned file was edited. Review it before removal.", 2)
             after = original
         else:
             found = block(current)

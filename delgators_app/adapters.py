@@ -180,9 +180,7 @@ def make_manifest(tool, root, home, source, activation, *, catalog=None, policy=
         if light["status"] == "unavailable":
             resources.remove(worker)
         else:
-            add(prefix / "agents/delgators-worker-light.md", worker["content"])
-            bindings.update({name: light["dispatch_model"] for name in
-                             ("delgators-worker.md", "delgators-worker-light.md")})
+            bindings["delgators-worker.md"] = light["dispatch_model"]
         for resource in resources:
             model = bindings.get(Path(resource["path"]).name)
             if model is None:

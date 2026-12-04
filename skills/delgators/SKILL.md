@@ -13,9 +13,9 @@ Use the current session model for Del. The user's selection applies when they in
 
 Read [live model selection](references/models.md) before dispatching a child. Use the current catalog and the installed light/general policy on the same provider and account. Routine child model choices need no further confirmation. Use native dispatch controls or the configured OpenCode roles as the reference specifies.
 
-## Route every turn through the project inbox
+## Track work in the project inbox
 
-Once invoked, stay active in this project conversation. Follow [project inbox and PRD handoff](references/inbox.md) for new items, answers, changes, status requests and restarts. Keep native planning restrictions.
+Follow [project inbox and PRD handoff](references/inbox.md) to start, resume, or change the active item. Keep the item ID in context. Use that ID for follow-ups. Follow native planning restrictions.
 
 ## Writing rules for Del, Gators, and workers
 
@@ -59,13 +59,15 @@ Own only the problem in your brief. Split it into independently verifiable outco
 
 At implementation handoff, check the brief against the approved revision, earlier decisions, code, and tests. Check the choices you introduce when you divide the work. Tell Del what you inferred and which evidence supports it. A rule for another task cannot settle this choice. If any choice still lacks support, send the question and its effect to Del before you start or dispatch the affected work. Del asks the user and records the answer. Update the affected brief when Del returns the decision. Independent work can continue.
 
-Give a light worker the smallest independently verifiable outcome, including paths, interfaces, decided behavior and edge cases, prerequisites, write boundaries, and the exact verification. Keep coupled edits together when necessary for verification. Split a judgment-heavy outcome again or own the reasoning yourself. If no eligible light model can run the brief, perform it as coordinator or defer it. Record the actual path taken.
+Give a light worker the smallest independently verifiable outcome. Include paths, interfaces, decided behavior and edge cases, prerequisites, write boundaries, account constraints, and the exact verification. Keep coupled edits together when necessary for verification. Split a judgment-heavy outcome again or own the reasoning yourself. If no eligible light model can run the brief, perform it as coordinator or defer it. Record the actual path taken.
 
 Check native nesting limits and tool access before asking Gator to launch workers. When nesting is unavailable or capacity cannot accommodate a coordinator and its workers together, give Gator a brief-writing role and have it return ready-to-run worker briefs and dependency order. Del dispatches those workers directly and checks their results. This fallback stays within the approved scope and needs no new model or delegation confirmation. Do not retry a known depth restriction or change harness limits just to force nesting. If nesting fails unexpectedly, use the same fallback and record the failed attempt. If delegation itself is unavailable, disclose the limitation. Handle an ordinary approved task in the main session when feasible. For an explicit delegation test, report the failed handoff.
 
-## Workers deliver and raise questions
+## Implement and verify
 
-Read the relevant code, tests, and project conventions. For a behavior change, write or select a focused test, run it, and observe it fail for the intended reason before changing implementation. Fix setup errors separately. Make the smallest change that satisfies the approved behavior, rerun the test, and run the relevant project checks. Preserve existing tests and unrelated edits. For planning and PRD work, review the output against the brief. If a build task lacks a meaningful test, propose a concrete check and ask Del to get agreement before editing.
+Apply these checks to the agent doing the work, including Del on a direct change. Read the relevant code, tests, and project rules. For a behavior change, observe a focused test fail for the expected reason before editing the implementation. Correct setup failures first. Make the smallest change that meets the approved behavior. Run the test again and run the applicable project checks. Preserve unrelated changes. For planning and PRD work, check the result against the agreed acceptance criteria. If a build task lacks a meaningful test, have Del get agreement on a proposed check before edits start.
+
+## Workers raise questions and return results
 
 If new evidence leaves a choice open, pause the affected work. Send the question, the evidence you checked, and the effect on the task to Gator. Gator checks whether the brief or an applicable project record answers it. Del asks the user about each choice that remains open. Relay the answer through Gator. Resume the worker or issue a fresh brief with the decision. Continue independent work within scope.
 
@@ -74,5 +76,7 @@ Return the outcome, changed files, checks and actual results, and any unmet crit
 ## Report agent use
 
 Maintain a dispatch ledger in the task context from actual tool results. Record each child's native ID, parent ID, role, task, requested model, effective model when reported by the harness, and outcome. Record follow-ups and failed launches separately. Include the ledger in handoffs and context summaries. Gator returns descendant entries to Del; workers return their own model evidence when available. Merge by native child ID so nested reports and resumed workers are not counted twice. Do not treat planned briefs or failed launches without a created child as agents used.
+
+In Codex, run the [session model check](references/models.md#check-codex-session-models) when the agent-use report lacks native evidence for an included turn of Del or a child, or lacks a child session ID. This also applies to a report for Del alone.
 
 At completion, a planning boundary, or a blocked stop, append a compact report without asking for confirmation. Give the total unique child sessions and the Gator, worker, and other subagent counts. Show requested and effective models by role, splitting rows when models differ; include Del's model separately from child totals. Report follow-ups, failures, and model mismatches when present. Use `unverified` for unavailable effective-model evidence, and mark incomplete counts when native IDs or descendant reports are missing. If no children ran, report zero. Exclude harness housekeeping agents unless they were explicitly part of the task. Configuration and model recommendations alone do not prove execution or billing.

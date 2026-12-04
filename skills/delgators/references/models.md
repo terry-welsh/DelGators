@@ -34,7 +34,7 @@ sufficiently mitigate risk? Model generation numbers do not answer that question
 For workers, request low reasoning effort when supported by both the selected model and native dispatcher.
 Only lookup and mechanical briefs are eligible for worker dispatch. Keep behavior and architecture decisions with the coordinator.
 
-Refresh discovery immediately before each dispatch:
+Run discovery before the first dispatch in a group of equivalent briefs.
 
 ```text
 python "<Runtime>" models --tool <Harness> --project "<project directory>" --role worker --task-class mechanical --json
@@ -42,13 +42,16 @@ python "<Runtime>" models --tool <Harness> --project "<project directory>" --rol
 
 Use `--role gator` for coordination, or `--modality image` when image input is
 required. If the current dispatch tool exposes a narrower model list, pass those
-current IDs using repeated `--allowed-model ID` arguments. A provider catalog is
-not proof that this session's dispatcher can launch every entry. Supply the resulting `dispatch_model` through the native model
-parameter where permitted; use the configured-agent procedure below for OpenCode.
-Leave portable source agent definitions unpinned. If native dispatch cannot
-apply the model, stop rather than inherit a stronger parent model silently.
-Ask Del to choose among equivalent family alternatives using the task's needs;
-the resolver's family order is a preference, not a benchmark or cost estimate.
+current IDs using repeated `--allowed-model ID` arguments. Reuse the result within
+the same group when the project, harness, provider, account, role, task class,
+required capabilities, and dispatcher model list match. Refresh when one of
+these changes or a launch fails because the model is unavailable or access is
+denied. Start discovery again for a new group. Supply the resulting
+`dispatch_model` through the native model parameter where permitted. Use the
+configured-agent procedure below for OpenCode. Leave portable source agent
+definitions unpinned. If the dispatcher cannot apply the selected model, stop
+the affected dispatch. Ask Del to choose among equivalent families when the
+task needs a choice.
 
 Include the chosen model, task class, risk rationale, verification criteria, and
 escalation rule in each brief. Verify the actual model in native task metadata
@@ -62,26 +65,50 @@ policy and approved decisions because parent conversation history is not inherit
 Resume a child only for the same problem. Fresh context still includes the
 harness's applicable instructions and access to the assigned repository.
 
+## Check Codex session models
+
+Run this command from Del's Codex session if you lack evidence for an included
+turn or lack a child session ID.
+
+```text
+python "<Runtime>" session-models --json
+```
+
+The manager reads local Codex session records for the current thread and its
+children. It uses `CODEX_THREAD_ID` to find the thread and selects the latest turn
+by default. Use `--thread-id ID` if the environment does not supply the thread ID.
+Keep the returned turn IDs with the ledger. For a report that covers prior turns
+of the same task, add `--turn-id ID` for each earlier turn and `--turn-id latest`
+for the current turn.
+
+Match each record to the dispatch ledger by thread ID. If the launch result gave
+only a task name, match the canonical task name and parent. Keep the model from
+the launch request in the ledger. Use the model from the saved turn record as the
+effective model. Report all recorded models if they changed during the task. If
+the check cannot find a model for a session or turn, use any matching native
+execution evidence. Use `unverified` if that evidence is also missing.
+
 ## OpenCode configured models
 
 OpenCode's `subagent.model` argument is restricted to a particular model named by
 the user. Do not ask for that name on each routine dispatch or treat a general
 standing policy as permission to override the native tool's instruction.
 Instead, install/update generates account-specific model bindings from the live
-Copilot catalog. Gator uses general. Both worker profiles use light and are omitted when no eligible light model is available. The portable templates remain unpinned.
+Copilot catalog. Gator uses general. The `delgators-worker` profile uses light.
+It is available when the catalog contains an eligible light model.
 Install/update also ensures `experimental.subagent_depth` is at least `2` in the
 global OpenCode configuration, preserving a higher existing value. The managed
 config file is snapshotted for rollback/uninstall; later user edits cause a
 review conflict instead of being overwritten.
 
-Before dispatch, inspect effective agent configuration with `opencode debug agents`
+Before the first dispatch in a group, inspect effective agent configuration with `opencode debug agents`
 in the task's directory. Compare the configured model with the current catalog,
 task class, and required modalities. Choose a matching configured agent and omit
 the per-call `model` argument. Project agent settings can override global files;
 verify the effective configuration rather than assuming the installed file wins.
-Inspect `opencode debug config` for project/managed overrides of the setup's
-nesting depth. If the active depth does not allow Gator to start workers, use
-Del's direct-dispatch fallback without changing those overrides during the task.
+Inspect `opencode debug config` for project or managed overrides of the nesting
+depth. Repeat these checks after a configuration change or reload. If the active
+depth does not allow Gator to start workers, use Del's direct-dispatch fallback.
 
 If bindings need refresh, run the installed manager's `update --targets copilot
 --project <project directory> --json`, then `opencode reload` and recheck effective
@@ -100,16 +127,14 @@ Gator returns briefs and Del dispatches the configured workers directly.
 
 Del can launch multiple new sessions using the same `delgators-gator` agent ID.
 Omit `sessionID` for each new problem; include it only when continuing that same
-Gator's work. Each Gator can similarly launch multiple worker sessions from the
-configured worker profiles. Depth `2` permits both levels; it does not prescribe
-their width. Del must still check the native capacity and reserve room for workers.
+Gator's work. Each Gator can launch multiple sessions from the configured worker
+profile. Check native capacity and reserve room for workers.
 
 ## Discovery and provider limits
 
-Catalogs are queried on demand. Do not use stale cached IDs, website catalogs,
-or a model's memory as evidence of current account availability. Native tools
-can advertise a model that later fails entitlement checks; pause and refresh if
-a dispatch fails. Do not change provider, account, or billing route to bypass it.
+Use native catalog evidence from the current provider and account, or a current
+picker list from the user. Keep the provider, account, and billing route fixed
+when a model fails an access check.
 
 If native discovery fails, show its specific diagnostic. Ask the user to check
 the native picker/login and provide the available-model list. A user-provided
